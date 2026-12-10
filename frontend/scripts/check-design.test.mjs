@@ -142,7 +142,9 @@ test('flags img without alt after an arrow prop', () => assert.deepEqual(rules('
 test('accepts img with alt after an arrow prop', () => assert.deepEqual(rules('<img onLoad={() => f()} alt="" />'), []));
 
 const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-test('index.css passes contrast', { todo: 'tokens land in Task 3' }, () => assert.deepEqual(checkContrast(indexCss), []));
+test('index.css passes contrast', () => assert.deepEqual(checkContrast(indexCss), []));
+test('index.css has no surface-* theme blocks left', () =>
+  assert.doesNotMatch(indexCss, /\.surface-(ink|cream|sand)\s*\{/));
 test('reduced motion covers loops', () => {
   const block = indexCss.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/);
   assert.ok(block, 'reduced-motion block not found');
