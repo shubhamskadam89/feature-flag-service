@@ -68,21 +68,22 @@ export function HeroSection() {
             alt="Earth background"
             className="absolute inset-0 h-full w-full object-cover"
           />
-          {/* Themed scrim over the photo. Light uses 95% forest: at that opacity every
-              text colour on the card stays at 4.5:1 even over a white pixel. */}
-          <div className="absolute inset-0 bg-black/80 light:bg-surface-inverse/95" />
+          {/* Themed scrim. Light: forest gradient, 95% across the text-heavy left
+              60% and fading to 60% on the right so the earth shows through. Text
+              on the lighter right end sits on a 90% backplate (>= 96% coverage). */}
+          <div className="absolute inset-0 bg-black/80 light:bg-transparent light:bg-linear-to-r light:from-surface-inverse/95 light:via-surface-inverse/95 light:via-60% light:to-surface-inverse/60" />
           
           <div className="relative z-10 space-y-6">
             <div className="flex items-center justify-between">
               <MonoValue className="text-sm font-semibold">{FLAG_KEY}</MonoValue>
-              <span className="label-mono font-bold text-highlight">impact preview</span>
+              <span className="label-mono font-bold text-highlight light:rounded light:bg-surface-inverse/90 light:px-1">impact preview</span>
             </div>
 
             <div className="flex flex-wrap gap-2">
               {DIMENSIONS.map((d) => (
                 <span
                   key={d.id}
-                  className="rounded-full border border-[var(--color-line)] px-3 py-1 font-mono text-[11px] text-[var(--color-secondary-text)] bg-white/5"
+                  className="rounded-full border border-[var(--color-line)] px-3 py-1 font-mono text-[11px] text-[var(--color-secondary-text)] bg-white/5 light:bg-surface-inverse/90"
                 >
                   {d.chip}
                 </span>
@@ -92,7 +93,7 @@ export function HeroSection() {
             <div className="space-y-2">
               <div className="flex items-baseline justify-between font-mono text-xs">
                 <span className="text-[var(--color-secondary-text)]">{BASELINE_ROLLOUT}% rollout</span>
-                <span className="tabular text-[var(--color-secondary-text)]">
+                <span className="tabular text-[var(--color-secondary-text)] light:rounded light:bg-surface-inverse/90 light:px-1">
                   {formatFull(HERO_STATE.eligible)} eligible
                 </span>
               </div>
@@ -111,11 +112,11 @@ export function HeroSection() {
             <dl className="space-y-2 font-mono text-xs border-t border-[var(--color-line)] pt-4">
               <div className="flex justify-between">
                 <dt className="text-[var(--color-secondary-text)]">Enterprise affected</dt>
-                <dd className="tabular font-medium">{HERO_STATE.enterpriseExposure}</dd>
+                <dd className="tabular font-medium light:rounded light:bg-surface-inverse/90 light:px-1">{HERO_STATE.enterpriseExposure}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-[var(--color-secondary-text)]">Rule conflicts</dt>
-                <dd className="tabular text-[var(--color-conflict)] font-medium">{HERO_STATE.conflicts}</dd>
+                <dd className="tabular text-[var(--color-conflict)] font-medium light:rounded light:bg-surface-inverse/90 light:px-1">{HERO_STATE.conflicts}</dd>
               </div>
             </dl>
           </div>

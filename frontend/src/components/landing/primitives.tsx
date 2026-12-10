@@ -44,10 +44,10 @@ export function Section({
       id={id}
       className={cn(
         surface === "ink"
-          ? "surface-ink bg-[var(--color-ink)] text-[var(--color-cream)]"
+          ? "surface-ink"
           : surface === "sand"
-          ? "surface-sand bg-[var(--color-sand)] text-[var(--color-ink)]"
-          : "surface-cream bg-[var(--color-cream)] text-[var(--color-ink)]",
+          ? "surface-sand"
+          : "surface-cream",
         "border-t border-[var(--color-line)]",
         className,
       )}
