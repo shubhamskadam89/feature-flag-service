@@ -144,12 +144,11 @@ export const ProjectListPage: React.FC = () => {
   ) : (
     <Tooltip>
       <TooltipTrigger asChild>
-        {/* A disabled button gets no pointer events, so the wrapper carries the tooltip. */}
-        <span tabIndex={0}>
-          <Button disabled>
-            <Plus /> New project
-          </Button>
-        </span>
+        {/* aria-disabled, not disabled: the button stays focusable and hoverable,
+            so keyboard and pointer users both get the tooltip explaining why. */}
+        <Button aria-disabled className="cursor-not-allowed opacity-50" onClick={(e) => e.preventDefault()}>
+          <Plus /> New project
+        </Button>
       </TooltipTrigger>
       <TooltipContent>Only organization admins can create projects</TooltipContent>
     </Tooltip>

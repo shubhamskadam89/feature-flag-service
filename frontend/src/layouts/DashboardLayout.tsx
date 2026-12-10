@@ -327,10 +327,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, acti
 
       <div className="mt-auto space-y-4 border-t border-border pt-4">
         <div className="flex gap-4 px-2 text-xs text-muted-foreground">
-          <a href="#" className="inline-flex items-center gap-1 hover:text-foreground">
+          <a
+            href="https://github.com/shubhamskadam89/feature-flag-service/issues"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 hover:text-foreground"
+          >
             <HelpCircle className="size-3.5" aria-hidden="true" /> Support
           </a>
-          <a href="#" className="inline-flex items-center gap-1 hover:text-foreground">
+          <a
+            href="https://github.com/shubhamskadam89/feature-flag-service#readme"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 hover:text-foreground"
+          >
             <BookOpen className="size-3.5" aria-hidden="true" /> Docs
           </a>
         </div>
