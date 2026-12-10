@@ -30,6 +30,8 @@ interface NameDialogProps extends BaseDialogProps {
   submitLabel: string;
   busyLabel: string;
   placeholder?: string;
+  /** Disables submit without showing the busy label, e.g. when nothing changed. */
+  submitDisabled?: boolean;
   /** Extra fields rendered under the name input. */
   children?: React.ReactNode;
 }
@@ -50,6 +52,7 @@ export const NameDialog: React.FC<NameDialogProps> = ({
   submitLabel,
   busyLabel,
   placeholder,
+  submitDisabled,
   children,
 }) => {
   const id = React.useId();
@@ -77,7 +80,7 @@ export const NameDialog: React.FC<NameDialogProps> = ({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy || submitDisabled || !value.trim()}>
               {busy ? busyLabel : submitLabel}
             </Button>
           </DialogFooter>

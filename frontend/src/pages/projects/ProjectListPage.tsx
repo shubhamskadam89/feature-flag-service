@@ -275,6 +275,7 @@ export const ProjectListPage: React.FC = () => {
         onValueChange={setProjectName}
         onSubmit={handleUpdate}
         busy={isSubmitting}
+        submitDisabled={projectName === selectedProject?.name}
         submitLabel="Save"
         busyLabel="Saving…"
         error={error}
