@@ -56,6 +56,8 @@ test('contrast skips pairs whose variables are missing', () => {
 });
 test('data-alt is not an alt attribute', () => assert.deepEqual(rules('<img data-alt="x" src="a"/>'), ['img-alt']));
 test('flags per-corner banned radius', () => assert.deepEqual(rules('className="rounded-t-2xl"'), ['banned-radius']));
+test('allows per-corner radius below 2xl', () => assert.deepEqual(rules('className="rounded-t-xl"'), []));
+test('accepts img with data-alt and alt', () => assert.deepEqual(rules('<img data-alt="x" alt="y" src="a"/>'), []));
 test('flags decimal arbitrary text size', () => assert.deepEqual(rules('className="text-[0.8rem]"'), ['arbitrary-text-size']));
 test('contrast flags a declared but unparseable token instead of falling back to :root', () => {
   const css = ':root{--sand: oklch(0.958 0.008 95);--text-muted: oklch(0.4 0.005 91);}\n.surface-sand{--text-muted: var(--x);}';
@@ -71,7 +73,7 @@ test('index.css passes contrast', () => assert.deepEqual(checkContrast(indexCss)
 test('reduced motion covers loops', () => {
   const block = indexCss.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/);
   assert.ok(block, 'reduced-motion block not found');
-  for (const cls of ['.animate-pulse', '.animate-ping', '.animate-fade-up']) {
+  for (const cls of ['.animate-pulse', '.animate-ping', '.animate-fade-up', '.animate-spin', '.animate-bounce']) {
     assert.ok(new RegExp(`${cls.replace('.', '\\.')}\\b(?!-)`).test(block[1]), `${cls} missing`);
   }
 });

@@ -298,7 +298,9 @@
   .animate-marquee-reverse,
   .animate-pulse,
   .animate-ping,
-  .animate-fade-up {
+  .animate-fade-up,
+  .animate-spin,
+  .animate-bounce {
     animation: none;
   }
 }
