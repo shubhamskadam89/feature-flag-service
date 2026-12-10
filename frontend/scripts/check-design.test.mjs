@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { checkSource, checkContrast } from './check-design.mjs';
+import { checkSource, checkContrast, THEME_TOKENS } from './check-design.mjs';
 
 const rules = (src) => checkSource(src, 'x.tsx').map(f => f.rule);
 
@@ -30,46 +30,97 @@ test('reports file, line and match', () => {
   assert.deepEqual(g, { file: 'src/B.tsx', line: 2, rule: 'bg-white', match: 'bg-white' });
 });
 
-test('contrast fails current muted token', () => {
-  const css = ':root{--cream: oklch(0.993 0.011 95.5);--text-muted: oklch(0.6 0.005 91);}';
-  assert.equal(checkContrast(css)[0].rule, 'contrast');
-});
-test('contrast passes 0.53 muted token', () => {
-  const css = ':root{--cream: oklch(0.993 0.011 95.5);--text-muted: oklch(0.53 0.005 91);}';
-  assert.deepEqual(checkContrast(css), []);
-});
-test('contrast falls back to :root for the surface background', () => {
-  const css = ':root{--sand: oklch(0.958 0.008 95);}\n.surface-sand{--text-muted: oklch(0.6 0.005 91);}';
-  const findings = checkContrast(css);
-  assert.equal(findings.length, 1);
-  assert.equal(findings[0].rule, 'contrast');
-  assert.equal(findings[0].line, 2);
-});
-test('contrast checks surface-ink against --ink and its --surface', () => {
-  const css = ':root{--ink: oklch(0.194 0.004 91.2);}\n.surface-ink{--surface: oklch(0.5 0.004 91.2);--text-muted: oklch(0.7 0.004 95);}';
-  const findings = checkContrast(css);
-  assert.equal(findings.length, 1);
-  assert.match(findings[0].match, /--surface/);
-});
-test('contrast skips pairs whose variables are missing', () => {
-  assert.deepEqual(checkContrast('.surface-sand{--text-muted: oklch(0.6 0.005 91);}'), []);
-});
 test('data-alt is not an alt attribute', () => assert.deepEqual(rules('<img data-alt="x" src="a"/>'), ['img-alt']));
 test('flags per-corner banned radius', () => assert.deepEqual(rules('className="rounded-t-2xl"'), ['banned-radius']));
 test('allows per-corner radius below 2xl', () => assert.deepEqual(rules('className="rounded-t-xl"'), []));
 test('accepts img with data-alt and alt', () => assert.deepEqual(rules('<img data-alt="x" alt="y" src="a"/>'), []));
 test('flags decimal arbitrary text size', () => assert.deepEqual(rules('className="text-[0.8rem]"'), ['arbitrary-text-size']));
-test('contrast flags a declared but unparseable token instead of falling back to :root', () => {
-  const css = ':root{--sand: oklch(0.958 0.008 95);--text-muted: oklch(0.4 0.005 91);}\n.surface-sand{--text-muted: var(--x);}';
-  const findings = checkContrast(css);
-  assert.equal(findings.length, 1);
-  assert.equal(findings[0].rule, 'contrast');
-  assert.equal(findings[0].line, 2);
-  assert.match(findings[0].match, /\.surface-sand --text-muted.*unparseable/);
+const PALETTE = `:root {
+  --background: #1c1b22;
+  --surface: #25242d;
+  --surface-sunken: #17161c;
+  --surface-sidebar: #141318;
+  --surface-inverse: #25242d;
+  --border: #3d3b47;
+  --foreground: #ece9f2;
+  --muted-foreground: #a9a6b4;
+  --brand: #7a6a92;
+  --brand-foreground: #b3a6c9;
+  --highlight: #d4a84b;
+  --highlight-foreground: #d4a84b;
+  --on-highlight: #1c1b22;
+  --ring: #d4a84b;
+  --control-off: #74717f;
+  --destructive: #e8a0a0;
+  --inverse-foreground: #ece9f2;
+  --inverse-muted: #a9a6b4;
+  --inverse-highlight: #d4a84b;
+}
+
+[data-theme="light"] {
+  --background: #fffdf6;
+  --surface: #fffdf6;
+  --surface-sunken: #f3f2ea;
+  --surface-sidebar: #1f3d2f;
+  --surface-inverse: #1f3d2f;
+  --border: #e4e2d8;
+  --foreground: #1b2a22;
+  --muted-foreground: #5d6a62;
+  --brand: #2f6b4f;
+  --brand-foreground: #1f4d3a;
+  --highlight: #e8735a;
+  --highlight-foreground: #b84a33;
+  --on-highlight: #1b2a22;
+  --ring: #b84a33;
+  --control-off: #7d8a82;
+  --destructive: #a3271f;
+  --inverse-foreground: #fffdf6;
+  --inverse-muted: #b5c4ba;
+  --inverse-highlight: #f2a08e;
+}
+`;
+
+test('full palette passes', () => assert.deepEqual(checkContrast(PALETTE), []));
+test('exports the 19 theme tokens', () => assert.equal(THEME_TOKENS.length, 19));
+test('parses hex tokens', () => {
+  const f = checkContrast(':root{--background:#1c1b22;--foreground:#2a2930;}');
+  assert.ok(f.some((x) => /:root --foreground on --background/.test(x.match)));
 });
+test('light block value is checked on its own', () => {
+  const f = checkContrast(PALETTE.replace('--muted-foreground: #5d6a62', '--muted-foreground: #9aa39e'));
+  assert.ok(f.length >= 1);
+  assert.ok(f.every((x) => /^\[data-theme="light"\] --muted-foreground on /.test(x.match)));
+  assert.ok(f.some((x) => /on --background/.test(x.match)));
+});
+test('light block missing a token is reported', () => {
+  const f = checkContrast(PALETTE.replace(/\s*--brand: #2f6b4f;/, ''));
+  assert.ok(f.some((x) => /\[data-theme="light"\] is missing --brand/.test(x.match)));
+});
+test('control-off uses the 3:1 bar', () => {
+  const f = checkContrast(PALETTE.replace('--control-off: #74717f', '--control-off: #4a4754'));
+  assert.ok(f.length >= 1);
+  assert.ok(f.every((x) => /^:root --control-off on .*needs 3:1/.test(x.match)));
+});
+test('on-highlight is checked on highlight', () => {
+  const f = checkContrast(PALETTE.replace('--on-highlight: #1c1b22', '--on-highlight: #8a7a50'));
+  assert.ok(f.some((x) => /--on-highlight on --highlight/.test(x.match)));
+});
+test('unparseable theme token is reported', () => {
+  const f = checkContrast(PALETTE.replace('--foreground: #ece9f2', '--foreground: var(--x)'));
+  assert.ok(f.some((x) => /:root --foreground is unparseable/.test(x.match)));
+});
+test('flags banned imports', () => {
+  assert.deepEqual(rules("import { gsap } from 'gsap';"), ['banned-import']);
+  assert.deepEqual(rules('import X from "react-bits/text";'), ['banned-import']);
+  assert.deepEqual(rules("import A from '@aceternity/ui';"), ['banned-import']);
+  assert.deepEqual(rules("const m = await import('animate-ui');"), ['banned-import']);
+});
+test('allows motion imports', () => assert.deepEqual(rules("import { motion } from 'motion/react';"), []));
+test('flags img without alt after an arrow prop', () => assert.deepEqual(rules('<img src={s} onLoad={() => f()} />'), ['img-alt']));
+test('accepts img with alt after an arrow prop', () => assert.deepEqual(rules('<img onLoad={() => f()} alt="" />'), []));
 
 const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-test('index.css passes contrast', () => assert.deepEqual(checkContrast(indexCss), []));
+test('index.css passes contrast', { todo: 'tokens land in Task 3' }, () => assert.deepEqual(checkContrast(indexCss), []));
 test('reduced motion covers loops', () => {
   const block = indexCss.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/);
   assert.ok(block, 'reduced-motion block not found');

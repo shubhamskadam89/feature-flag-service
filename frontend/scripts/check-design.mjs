@@ -13,6 +13,11 @@ const LINE_RULES = [
   { rule: 'arbitrary-spacing', re: /\b-?[pm][xytblr]?-\[|\bgap(-[xy])?-\[/g },
   { rule: 'bg-white', re: /\bbg-white\b/g },
   { rule: 'off-scale-text', re: /\btext-(lg|3xl|5xl|7xl|8xl|9xl)\b/g },
+  // Packages we take inspiration from but never install (or any subpath of them).
+  {
+    rule: 'banned-import',
+    re: /(?:\bfrom\s*|\bimport\s*\(\s*)(['"])(?:react-bits|animate-ui|gsap|@aceternity)(?:\/[^'"]*)?\1/g,
+  },
   { rule: 'banned-copy', re: /effortless|seamless|modern teams|ai-powered|blazing|next-gen|trusted by/gi },
 ];
 
@@ -49,8 +54,10 @@ const toLinear = (L, C, h) => {
   ].map((x) => Math.min(1, Math.max(0, x)));
 };
 
-const luminance = ({ L, C, h }) => {
-  const [r, g, b] = toLinear(L, C, h);
+const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
+const luminance = (color) => {
+  const [r, g, b] = color.rgb ?? toLinear(color.L, color.C, color.h);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
@@ -59,32 +66,73 @@ const contrastRatio = (fg, bg) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const BLOCK = /(?:^|[\s};])(:root|\.surface-(?:cream|sand|ink))\s*\{([^}]*)\}/g;
+// The two theme blocks. In index.css their bodies contain no nested braces.
+const BLOCK = /(?:^|[\s};])(:root|\[data-theme="light"\])\s*\{([^}]*)\}/g;
+const LIGHT = '[data-theme="light"]';
 const CUSTOM_PROP_DECL = /(--[a-z-]+)\s*:\s*([^;]+)/g;
 const OKLCH_LITERAL = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/;
+const HEX_LITERAL = /^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/;
 
-// Text tokens and the background tokens each block must contrast with.
-const CONTRAST_CHECKS = {
-  ':root': { fg: ['--text-muted', '--text-secondary', '--muted-foreground'], bg: ['--cream'] },
-  '.surface-cream': { fg: ['--text-muted', '--text-secondary', '--muted-foreground'], bg: ['--cream'] },
-  '.surface-sand': { fg: ['--text-muted', '--text-secondary', '--muted-foreground'], bg: ['--sand'] },
-  '.surface-ink': { fg: ['--text-muted', '--text-secondary'], bg: ['--ink', '--surface'] },
-};
+// Every theme block must declare these.
+export const THEME_TOKENS = [
+  '--background',
+  '--surface',
+  '--surface-sunken',
+  '--surface-sidebar',
+  '--surface-inverse',
+  '--border',
+  '--foreground',
+  '--muted-foreground',
+  '--brand',
+  '--brand-foreground',
+  '--highlight',
+  '--highlight-foreground',
+  '--on-highlight',
+  '--ring',
+  '--control-off',
+  '--destructive',
+  '--inverse-foreground',
+  '--inverse-muted',
+  '--inverse-highlight',
+];
 
-const MIN_RATIO = 4.5;
+// Foreground tokens, the backgrounds they sit on, and the ratio they need. Checked in each block.
+const CONTRAST_CHECKS = [
+  {
+    fg: ['--foreground', '--muted-foreground', '--brand-foreground', '--highlight-foreground', '--destructive'],
+    bg: ['--background', '--surface', '--surface-sunken'],
+    min: 4.5,
+  },
+  {
+    fg: ['--inverse-foreground', '--inverse-muted', '--inverse-highlight'],
+    bg: ['--surface-inverse', '--surface-sidebar'],
+    min: 4.5,
+  },
+  { fg: ['--on-highlight'], bg: ['--highlight'], min: 4.5 },
+  { fg: ['--control-off', '--brand', '--ring'], bg: ['--background', '--surface'], min: 3 },
+];
+
+function parseColor(value) {
+  const o = value.match(OKLCH_LITERAL);
+  if (o) return { L: +o[1], C: +o[2], h: +o[3] };
+  const x = value.match(HEX_LITERAL);
+  if (x) return { rgb: x.slice(1).map((hex) => srgbToLinear(parseInt(hex, 16) / 255)) };
+  return undefined;
+}
 
 function parseBlocks(css) {
   const blocks = [];
   for (const m of css.matchAll(BLOCK)) {
+    const selectorStart = m.index + m[0].indexOf(m[1]);
     const bodyStart = m.index + m[0].indexOf('{') + 1;
     const vars = new Map();
     for (const d of m[2].matchAll(CUSTOM_PROP_DECL)) {
       const line = lineAt(css, bodyStart + d.index);
       const value = d[2].trim();
-      const o = value.match(OKLCH_LITERAL);
-      vars.set(d[1], o ? { L: +o[1], C: +o[2], h: +o[3], line } : { unparseable: value, selector: m[1], line });
+      const color = parseColor(value);
+      vars.set(d[1], color ? { ...color, line } : { unparseable: value, selector: m[1], line });
     }
-    blocks.push({ selector: m[1], vars });
+    blocks.push({ selector: m[1], line: lineAt(css, selectorStart), vars });
   }
   return blocks;
 }
@@ -94,8 +142,16 @@ export function checkContrast(css, file = 'src/index.css') {
   const rootVars = new Map(blocks.filter((b) => b.selector === ':root').flatMap((b) => [...b.vars]));
   const findings = [];
   const reportedUnparseable = new Set();
-  for (const { selector, vars } of blocks) {
-    // A token that is declared but not a literal oklch(L C H) cannot be checked: report it
+  const reportedMissing = new Set();
+  for (const { selector, line, vars } of blocks) {
+    if (selector === LIGHT) {
+      for (const name of THEME_TOKENS) {
+        if (vars.has(name) || reportedMissing.has(name)) continue;
+        reportedMissing.add(name);
+        findings.push({ file, line, rule: 'contrast', match: `${LIGHT} is missing ${name}` });
+      }
+    }
+    // A token that is declared but not a literal colour cannot be checked: report it
     // (once, where it is declared) rather than silently using another block's value.
     const lookup = (name) => {
       const color = vars.get(name) ?? rootVars.get(name);
@@ -107,25 +163,26 @@ export function checkContrast(css, file = 'src/index.css') {
           file,
           line: color.line,
           rule: 'contrast',
-          match: `${key} is unparseable (${color.unparseable}); use a literal oklch(L C H)`,
+          match: `${key} is unparseable (${color.unparseable}); use a literal #rrggbb or oklch(L C H)`,
         });
       }
       return undefined;
     };
-    const { fg, bg } = CONTRAST_CHECKS[selector];
-    for (const fgName of fg) {
-      const fgColor = lookup(fgName);
-      for (const bgName of bg) {
-        const bgColor = lookup(bgName);
-        if (!fgColor || !bgColor) continue;
-        const ratio = contrastRatio(fgColor, bgColor);
-        if (ratio < MIN_RATIO) {
-          findings.push({
-            file,
-            line: fgColor.line,
-            rule: 'contrast',
-            match: `${selector} ${fgName} on ${bgName} is ${ratio.toFixed(2)}:1 (needs ${MIN_RATIO}:1)`,
-          });
+    for (const { fg, bg, min } of CONTRAST_CHECKS) {
+      for (const fgName of fg) {
+        const fgColor = lookup(fgName);
+        for (const bgName of bg) {
+          const bgColor = lookup(bgName);
+          if (!fgColor || !bgColor) continue;
+          const ratio = contrastRatio(fgColor, bgColor);
+          if (ratio < min) {
+            findings.push({
+              file,
+              line: fgColor.line,
+              rule: 'contrast',
+              match: `${selector} ${fgName} on ${bgName} is ${ratio.toFixed(2)}:1 (needs ${min}:1)`,
+            });
+          }
         }
       }
     }
