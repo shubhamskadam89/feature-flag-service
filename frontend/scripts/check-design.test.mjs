@@ -182,6 +182,8 @@ test('every raw var() used in components is declared in index.css', () => {
   const used = new Set(tsx.flatMap((src) => [...src.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1])));
   const missing = [...used]
     .filter((name) => !name.startsWith('--color-'))
+    // Radix sets --radix-* on its own elements at runtime.
+    .filter((name) => !name.startsWith('--radix-'))
     .filter((name) => !new RegExp(`(?<![\\w-])${name}\\s*:`).test(indexCss))
     .sort();
   assert.deepEqual(missing, []);
