@@ -536,6 +536,8 @@ export const FeatureFlagListPage: React.FC = () => {
 
       {activeEnvId && (
         <EvaluationTesterModal
+          // Remount per flag so the tester opens on the flag that was clicked.
+          key={testerInitialKey ?? '__all__'}
           isOpen={isTesterOpen}
           onClose={() => setIsTesterOpen(false)}
           environmentId={activeEnvId}

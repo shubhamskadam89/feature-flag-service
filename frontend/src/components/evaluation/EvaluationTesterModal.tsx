@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { X, Zap, Layers } from 'lucide-react';
+import { Layers } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { InlineError } from '@/components/ui/inline-error';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { evaluateFeature, evaluateBulkFeatures } from '../../services/evaluationService';
 import { type EvaluationResult, type Feature, type EvaluationContext } from '../../types';
 import { EvaluationContextForm } from './EvaluationContextForm';
@@ -36,8 +43,6 @@ export const EvaluationTesterModal: React.FC<EvaluationTesterModalProps> = ({
   const [singleResult, setSingleResult] = useState<EvaluationResult | null>(null);
   const [bulkResults, setBulkResults] = useState<EvaluationResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  if (!isOpen) return null;
 
   const handleEvaluateSingle = async (context: EvaluationContext) => {
     if (!environmentId || !selectedFeatureKey) return;
@@ -101,137 +106,78 @@ export const EvaluationTesterModal: React.FC<EvaluationTesterModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink)] text-[var(--cream)] shadow-2xl">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-surface)] px-6 py-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-display text-lg font-bold text-[var(--cream)]">Evaluate Feature</h2>
-              <span className="rounded-md bg-[var(--color-lime)]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--color-lime)]">
-                {environmentName}
-              </span>
-            </div>
-            <p className="font-sans text-xs text-[var(--cream)]/60 mt-0.5">
-              Simulate decision outcome for a given context
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-[var(--cream)]/60 transition hover:bg-white/10 hover:text-[var(--cream)] cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            Test evaluation
+            <Badge variant="outline" className="font-mono">{environmentName}</Badge>
+          </DialogTitle>
+          <DialogDescription>
+            Ask the evaluation API what a given user would get, and why.
+          </DialogDescription>
+        </DialogHeader>
 
-        {/* Content Body */}
-        <div className="p-6 space-y-5 bg-[var(--color-ink)] max-h-[80vh] overflow-y-auto">
-          
-          {/* Mode Selector */}
-          <div className="flex items-center gap-2 border-b border-[var(--color-line)] pb-4">
-            <button
-              onClick={() => { setActiveTab('single'); setError(null); }}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
-                activeTab === 'single'
-                  ? 'bg-[var(--color-lime)] text-[var(--color-ink)] shadow-sm'
-                  : 'text-[var(--cream)]/60 hover:text-[var(--cream)]'
-              }`}
-            >
-              <Zap className="h-3.5 w-3.5" />
-              Single Feature
-            </button>
-            <button
-              onClick={() => { setActiveTab('bulk'); setError(null); }}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
-                activeTab === 'bulk'
-                  ? 'bg-[var(--color-lime)] text-[var(--color-ink)] shadow-sm'
-                  : 'text-[var(--cream)]/60 hover:text-[var(--cream)]'
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5" />
-              Bulk Features
-            </button>
-          </div>
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => {
+            setActiveTab(v as 'single' | 'bulk');
+            setError(null);
+          }}
+        >
+          <TabsList>
+            <TabsTrigger value="single">One flag</TabsTrigger>
+            <TabsTrigger value="bulk">Several flags</TabsTrigger>
+          </TabsList>
 
-          {/* Single Mode */}
-          {activeTab === 'single' && (
-            <div className="space-y-4">
-              <EvaluationContextForm
-                features={features}
-                selectedFeatureKey={selectedFeatureKey}
-                onSelectFeatureKey={setSelectedFeatureKey}
-                contextKey={contextKey}
-                onChangeContextKey={setContextKey}
-                onSubmit={handleEvaluateSingle}
-                isLoading={isLoading}
+          <TabsContent value="single" className="grid gap-4 pt-2">
+            <EvaluationContextForm
+              features={features}
+              selectedFeatureKey={selectedFeatureKey}
+              onSelectFeatureKey={setSelectedFeatureKey}
+              contextKey={contextKey}
+              onChangeContextKey={setContextKey}
+              onSubmit={handleEvaluateSingle}
+              isLoading={isLoading}
+            />
+            {singleResult && (
+              <EvaluationResultView result={singleResult} contextKey={contextKey} environmentId={environmentId} />
+            )}
+          </TabsContent>
+
+          <TabsContent value="bulk" className="grid gap-4 pt-2">
+            <div className="grid gap-2">
+              <Label htmlFor="bulk-context-key">Context key</Label>
+              <Input
+                id="bulk-context-key"
+                value={contextKey}
+                onChange={(e) => setContextKey(e.target.value)}
+                placeholder="e.g. user-123"
+                className="font-mono"
               />
-
-              {singleResult && (
-                <EvaluationResultView
-                  result={singleResult}
-                  contextKey={contextKey}
-                  environmentId={environmentId}
-                />
-              )}
             </div>
-          )}
-
-          {/* Bulk Mode */}
-          {activeTab === 'bulk' && (
-            <div className="space-y-4">
-              <div>
-                <label className="mb-1.5 block font-mono text-xs text-[var(--cream)]/70">
-                  Context Key
-                </label>
-                <input
-                  type="text"
-                  value={contextKey}
-                  onChange={e => setContextKey(e.target.value)}
-                  placeholder="e.g. user-123"
-                  className="w-full rounded-xl border border-[var(--color-line)] bg-[#1c1c1a] px-3.5 py-2.5 font-mono text-xs text-[var(--cream)] focus:border-[var(--color-lime)] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block font-mono text-xs text-[var(--cream)]/70">
-                  Requested Feature Keys (Comma-separated)
-                </label>
-                <input
-                  type="text"
-                  value={bulkKeysInput}
-                  onChange={e => setBulkKeysInput(e.target.value)}
-                  placeholder="checkout-v2, dark-mode, new-dashboard"
-                  className="w-full rounded-xl border border-[var(--color-line)] bg-[#1c1c1a] px-3.5 py-2.5 font-mono text-xs text-[var(--cream)] focus:border-[var(--color-lime)] focus:outline-none"
-                />
-              </div>
-
-              <button
-                onClick={handleEvaluateBulk}
-                disabled={isLoading || !bulkKeysInput.trim()}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-lime)] py-2.5 font-mono text-xs font-bold text-[var(--color-ink)] transition hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-md"
-              >
-                <Layers className="h-3.5 w-3.5" />
-                {isLoading ? 'Evaluating Bulk...' : 'Evaluate Bulk'}
-              </button>
-
-              {bulkResults && (
-                <BulkEvaluationResultView
-                  results={bulkResults}
-                  contextKey={contextKey}
-                />
-              )}
+            <div className="grid gap-2">
+              <Label htmlFor="bulk-keys">Flag keys</Label>
+              <Input
+                id="bulk-keys"
+                value={bulkKeysInput}
+                onChange={(e) => setBulkKeysInput(e.target.value)}
+                placeholder="checkout-v2, dark-mode"
+                className="font-mono"
+                aria-describedby="bulk-keys-hint"
+              />
+              <p id="bulk-keys-hint" className="text-xs text-muted-foreground">Separate keys with commas.</p>
             </div>
-          )}
+            <Button onClick={handleEvaluateBulk} disabled={isLoading || !bulkKeysInput.trim()}>
+              <Layers />
+              {isLoading ? 'Evaluating…' : 'Evaluate all'}
+            </Button>
+            {bulkResults && <BulkEvaluationResultView results={bulkResults} contextKey={contextKey} />}
+          </TabsContent>
+        </Tabs>
 
-          {/* Error Banner */}
-          {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 font-mono text-xs text-rose-300">
-              ⚠️ {error}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+        {error && <InlineError message={error} onDismiss={() => setError(null)} />}
+      </DialogContent>
+    </Dialog>
   );
 };
