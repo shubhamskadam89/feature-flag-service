@@ -66,12 +66,6 @@ describe('NumberTicker', () => {
       addListener: () => {},
       removeListener: () => {},
     }));
-    vi.stubGlobal('IntersectionObserver', class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-      takeRecords() { return []; }
-    });
   });
   afterEach(() => vi.unstubAllGlobals());
 
