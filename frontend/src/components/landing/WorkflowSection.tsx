@@ -4,31 +4,31 @@ const STEPS = [
   {
     n: "01",
     label: "Define",
-    body: "Choose the contexts your release should reach. Segment by geography, subscription plans, platform dimensions, or user groups.",
+    body: "Pick who should see it first: a country, a plan, a platform, or just your own team.",
     capability: "Evaluation Context",
   },
   {
     n: "02",
     label: "Understand",
-    body: "See the audience and projected exposure. Know exactly how many contexts are eligible and how your rule config translates to audience share.",
+    body: "See how many real people that is, and who they are, before anything changes.",
     capability: "Exposure analysis",
   },
   {
     n: "03",
     label: "Simulate",
-    body: "Compare the impact of proposed targeting or rollout changes. Test hypothetical settings to gauge variance before deployment.",
+    body: "Try 25%, or a different audience, and compare the two. Production stays untouched.",
     capability: "Impact simulation",
   },
   {
     n: "04",
     label: "Release",
-    body: "Keep evaluation close to your application, with configuration served through the evaluation infrastructure.",
+    body: "Turn it on. The same person always gets the same answer, so nobody flickers between old and new.",
     capability: "Deterministic evaluation",
   },
   {
     n: "05",
     label: "Explain",
-    body: "Understand why an individual context received a variation. Trace the deterministic rules and buckets to verify exactly why the context received that variation.",
+    body: "When someone asks “why do I see this?”, look up the exact rule that decided it.",
     capability: "Evaluation explanation",
   },
 ];

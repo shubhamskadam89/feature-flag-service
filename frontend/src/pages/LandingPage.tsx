@@ -5,7 +5,7 @@ import { WorkflowSection } from '../components/landing/WorkflowSection';
 import { ReleaseSimulator } from '../components/landing/ReleaseSimulator';
 import { BoundariesSection } from '../components/landing/BoundariesSection';
 import { DeveloperSection } from '../components/landing/DeveloperSection';
-import { ProofSection } from '../components/landing/ProofSection';
+import { PeopleSection } from '../components/landing/PeopleSection';
 import { FAQSection } from '../components/landing/FAQSection';
 import { FinalCta } from '../components/landing/FinalCta';
 import { FooterSection } from '../components/landing/FooterSection';
@@ -21,6 +21,9 @@ export function LandingPage() {
       {/* Hero — Impact preview above the fold */}
       <HeroSection />
 
+      {/* People — who carries a release, and what they need */}
+      <PeopleSection />
+
       {/* Problem — A rollout % is a control, not an answer */}
       <ProblemSection />
 
@@ -35,7 +38,7 @@ export function LandingPage() {
             See the blast radius before you toggle.
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-[var(--color-secondary-text)]">
-            Interactive evaluation console. Simulate rollout target adjustments against current baseline settings to calculate exact context exposure change.
+            Drag the rollout, change the audience, and watch who's in. Nothing here touches production.
           </p>
         </div>
         <ReleaseSimulator />
@@ -46,9 +49,6 @@ export function LandingPage() {
 
       {/* Developer — Java SDK + HTTP API */}
       <DeveloperSection />
-
-      {/* Proof — Infrastructure + architecture */}
-      <ProofSection />
 
       {/* FAQ */}
       <FAQSection />

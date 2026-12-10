@@ -8,7 +8,7 @@ const GROUPS = [
     links: [
       { label: "Release preview", href: "#preview" },
       { label: "Workflow", href: "#workflow" },
-      { label: "Engineering proof", href: "#proof" },
+      { label: "Who it's for", href: "#people" },
     ],
   },
   {
