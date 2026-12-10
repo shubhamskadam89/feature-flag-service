@@ -20,6 +20,7 @@ import { getOrganizations, createOrganization, updateOrganization, deleteOrganiz
 import { getProjects } from '../services/projectService';
 import { getEnvironments } from '../services/environmentService';
 import { type Organization, type Project, type Environment } from '../types';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -587,6 +588,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, acti
                 {activeOrg.role}
               </span>
             )}
+            <ThemeToggle />
             {/* User avatar — Manus ink circle initials */}
             <div className="grid size-9 place-items-center rounded-full bg-[var(--color-ink)] font-mono text-xs font-bold text-[var(--color-cream)]">
               {user?.name ? user.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() : 'U'}

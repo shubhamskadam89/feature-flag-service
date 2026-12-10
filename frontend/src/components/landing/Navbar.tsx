@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import { ThemeToggle } from '../ThemeToggle';
 
 const REPO_URL = "https://github.com/shubhamskadam89/feature-flag-service";
 
@@ -47,6 +48,7 @@ export const Navbar: React.FC = () => {
 
         {/* CTA */}
         <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
           <Link
             to="/register"
             className="inline-flex h-9 items-center rounded-full bg-[var(--color-primary)] px-4 font-mono text-xs text-[var(--color-primary-foreground)] transition-colors hover:opacity-90"
@@ -56,13 +58,16 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Mobile toggle */}
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden p-2 rounded-lg border border-[var(--color-line)] transition-colors"
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-        >
-          {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="md:hidden p-2 rounded-lg border border-[var(--color-line)] transition-colors"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile menu */}
