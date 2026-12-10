@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { ThemeToggle } from '../ThemeToggle';
+import { Logo } from '../Logo';
 
 const REPO_URL = "https://github.com/shubhamskadam89/feature-flag-service";
 
@@ -25,7 +26,7 @@ export const Navbar: React.FC = () => {
     >
       <nav className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
         {/* Brand */}
-        <img src="/logo-light.png" alt="Logo" className="h-8" />
+        <Logo className="h-8" />
 
         {/* Desktop nav */}
         <div className="hidden items-center gap-7 font-mono text-xs text-[var(--color-secondary-text)] md:flex">

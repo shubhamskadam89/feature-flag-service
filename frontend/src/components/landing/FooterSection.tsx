@@ -1,3 +1,5 @@
+import { Logo } from '../Logo';
+
 const REPO_URL = "https://github.com/shubhamskadam89/feature-flag-service";
 
 const GROUPS = [
@@ -32,7 +34,7 @@ export function FooterSection() {
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-           <img src="/logo-light.png" alt="Logo" className="h-6" />
+           <Logo className="h-6" />
           </div>
           <p className="max-w-xs font-mono text-xs text-[var(--color-muted-text)]">
             Feature flags for informed releases

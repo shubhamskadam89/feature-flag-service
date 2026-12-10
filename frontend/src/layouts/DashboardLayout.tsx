@@ -21,6 +21,7 @@ import { getProjects } from '../services/projectService';
 import { getEnvironments } from '../services/environmentService';
 import { type Organization, type Project, type Environment } from '../types';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { Logo } from '../components/Logo';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -279,7 +280,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, acti
       <div className="mb-9 flex justify-between items-center px-2">
         <a href="/" className="flex items-center gap-2.5">
           <span>
-            <img src="/logo-light.png" alt="Logo" className="h-6" />
+            <Logo className="h-6" />
             <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.17em] text-[var(--color-muted-text)]">release console</span>
           </span>
         </a>
