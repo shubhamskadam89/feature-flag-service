@@ -66,10 +66,11 @@ export function HeroSection() {
           <img
             src="images/earth-hero-card-bg.jpg"
             alt="Earth background"
-            className="absolute inset-0 h-full w-full object-cover light:hidden"
+            className="absolute inset-0 h-full w-full object-cover"
           />
-          {/* Dark theme only: photo + scrim. In light theme the card is a solid surface-ink panel. */}
-          <div className="absolute inset-0 bg-black/80 light:hidden" />
+          {/* Themed scrim over the photo. Light uses 95% forest: at that opacity every
+              text colour on the card stays at 4.5:1 even over a white pixel. */}
+          <div className="absolute inset-0 bg-black/80 light:bg-surface-inverse/95" />
           
           <div className="relative z-10 space-y-6">
             <div className="flex items-center justify-between">
