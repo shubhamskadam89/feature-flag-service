@@ -1,5 +1,7 @@
 # Frontend Human-Design Pass Implementation Plan
 
+> **Superseded 2026-12-11** by `2026-12-11-frontend-rebrand-overview.md` and its part plans. Tasks 1–2 here are done and carry over; do not execute the rest.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make the frontend (landing and dashboard) follow its own design system (tokens, type scale, radius, motion, contrast, honest copy), and enforce that in CI so new AI-generated UI can't drift back.
