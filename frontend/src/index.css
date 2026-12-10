@@ -68,16 +68,6 @@
   --color-caution: var(--caution);
   --color-conflict: var(--conflict);
 
-  /* Legacy aliases: removed in Part 5 once screens are migrated. */
-  --color-lime: var(--highlight);
-  --color-ink: var(--foreground);
-  --color-cream: var(--background);
-  --color-sand: var(--surface-sunken);
-  --color-surface-subtle: var(--surface-sunken);
-  --color-line: var(--border);
-  --color-line-strong: var(--control-off);
-  --color-secondary-text: var(--muted-foreground);
-  --color-muted-text: var(--muted-foreground);
 }
 
 :root {
@@ -111,11 +101,6 @@
      its own --conflict. Checked by checkInverseStateContrast. */
   --conflict-on-inverse: color-mix(in oklab, var(--conflict) 75%, white);
 
-  /* Legacy aliases: removed in Part 5 once screens are migrated. */
-  --cream: var(--background);
-  --sand: var(--surface-sunken);
-  --ink: var(--foreground);
-  --lime: var(--highlight);
 }
 
 [data-theme="light"] {
@@ -187,14 +172,14 @@
   font-size: var(--text-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-muted-text);
+  color: var(--muted-foreground);
 }
 
 @utility grid-lines {
   background-size: 40px 40px;
   background-image:
-    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
 }
 
 @utility tabular {
@@ -230,7 +215,7 @@
 /*
  * Inverse panel. Re-scopes the theme tokens so children using text-foreground,
  * text-muted-foreground, border-border, text-highlight, bg-surface,
- * bg-surface-sunken (and the legacy aliases) read correctly on it.
+ * bg-surface-sunken read correctly on it.
  */
 .surface-ink {
   background-color: var(--surface-inverse);
@@ -244,25 +229,6 @@
   --surface-sunken: color-mix(in oklab, black 25%, var(--surface-inverse));
   --conflict: var(--conflict-on-inverse);
   --control-off: color-mix(in oklab, var(--inverse-foreground) 45%, transparent);
-
-  /* Legacy aliases, re-scoped too: they are computed on :root, so without
-     these they would keep the page values inside the panel. ink/cream keep
-     their old meaning (ink = dark panel, cream = light text). */
-  --color-foreground: var(--inverse-foreground);
-  --color-secondary-text: var(--inverse-muted);
-  --color-muted-text: var(--inverse-muted);
-  --color-lime: var(--inverse-highlight);
-  --color-conflict: var(--conflict-on-inverse);
-  --color-caution: var(--caution);
-  --color-line: var(--border);
-  --color-line-strong: color-mix(in oklab, var(--inverse-foreground) 45%, transparent);
-  --color-surface: var(--surface);
-  --color-surface-subtle: var(--surface-sunken);
-  --color-ink: var(--surface-inverse);
-  --color-cream: var(--inverse-foreground);
-  --lime: var(--inverse-highlight);
-  --ink: var(--surface-inverse);
-  --cream: var(--inverse-foreground);
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────────── */

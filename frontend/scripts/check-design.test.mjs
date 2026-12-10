@@ -198,7 +198,7 @@ test('inverse state contrast reports the ratios it computed', () => {
     [...new Set(ratios.map((r) => r.theme))].sort(),
     [':root', '[data-theme="light"]'],
   );
-  assert.equal(ratios.length, 2 * 12 * 3);
+  assert.equal(ratios.length, 2 * 5 * 3);
   for (const r of ratios) assert.ok(r.ratio >= 4.5, `${r.theme} ${r.fg} on ${r.bg} is ${r.ratio.toFixed(2)}`);
 });
 const STATE = ['--conflict', '--caution'];
@@ -229,11 +229,16 @@ test('reports a self-referencing token instead of resolving it', () => {
   assert.ok(findings.some((f) => /cycle/.test(f.match)));
 });
 
-test('flags a legacy alias that is not re-scoped inside .surface-ink', () => {
-  const broken = indexCss.replace(/^\s*--color-secondary-text: var\(--inverse-muted\);\n/m, '');
+test('flags a theme token that is not re-scoped inside .surface-ink', () => {
+  const broken = indexCss.replace(/^\s*--muted-foreground: var\(--inverse-muted\);\n/m, '');
   assert.notEqual(broken, indexCss);
   const findings = checkInverseStateContrast(broken);
-  assert.ok(findings.some((f) => /--color-secondary-text/.test(f.match)));
+  assert.ok(findings.some((f) => /--muted-foreground/.test(f.match)));
+});
+
+test('index.css no longer declares the legacy colour aliases', () => {
+  const legacy = /--(?:color-)?(?:lime|ink|cream|sand|surface-subtle|line|line-strong|secondary-text|muted-text)\s*:/;
+  assert.equal(legacy.exec(indexCss), null);
 });
 
 test('checkSurfaceBlocks flags a literal colour inside color-mix()', () => {

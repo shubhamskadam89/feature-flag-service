@@ -293,13 +293,10 @@ function rawBlocks(css, selectorRe) {
   return decls;
 }
 
-// Every text colour a component can read inside .surface-ink, including the
-// legacy --color-* aliases (computed on :root, so they must be re-scoped).
+// Every text colour a component can read inside .surface-ink.
 const INK_STATE_FG = [
   '--conflict', '--caution',
   '--foreground', '--muted-foreground', '--highlight',
-  '--color-foreground', '--color-secondary-text', '--color-muted-text',
-  '--color-lime', '--color-conflict', '--color-caution', '--color-cream',
 ];
 const INK_BG = ['--surface-inverse', '--surface', '--surface-sunken'];
 
