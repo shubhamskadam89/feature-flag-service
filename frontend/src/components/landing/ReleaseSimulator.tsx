@@ -20,7 +20,7 @@ import { MonoValue } from "./primitives";
 /**
  * Interactive evaluation console.
  * Integrates a load animation from 15% to 25% to demonstrate exposure delta,
- * styled in dark console aesthetic with high-contrast surfaces and vivid lime indicators.
+ * styled as an inverse (surface-ink) console panel with highlight-token indicators.
  */
 export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
   const [selected, setSelected] = useState<DimensionId[]>(["country", "plan", "platform"]);
@@ -60,29 +60,29 @@ export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className="rounded-3xl border border-white/15 bg-[#141412] text-[#fffdf6] shadow-2xl transition-all duration-300 hover:border-white/25 overflow-hidden">
+    <div className="surface-ink rounded-xl border border-border shadow-2xl transition-all duration-300 hover:border-muted-foreground/50 overflow-hidden">
       
       {/* Console Status Header */}
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 sm:px-6 bg-[#1a1a17]">
+      <div className="flex items-center justify-between border-b border-border px-5 py-3.5 sm:px-6 bg-surface">
         <div className="flex items-center gap-3">
           <span className="relative flex h-2.5 w-2.5">
             {variation === "ON" ? (
               <>
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c6fd50] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#c6fd50]" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-highlight opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-highlight" />
               </>
             ) : (
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white/20" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-muted-foreground/40" />
             )}
           </span>
-          <MonoValue className="text-sm font-bold tracking-tight text-white">{FLAG_KEY}</MonoValue>
+          <MonoValue className="text-sm font-bold tracking-tight text-foreground">{FLAG_KEY}</MonoValue>
         </div>
-        <div className="flex items-center gap-3 font-mono text-[9px] uppercase tracking-wider">
-          <span className="px-2 py-0.5 rounded border border-white/10 text-white/70 bg-white/5 font-semibold">
+        <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-wider">
+          <span className="px-2 py-0.5 rounded border border-border text-muted-foreground bg-foreground/5 font-semibold">
             env: prod-sim
           </span>
-          <span className="text-[#c6fd50] font-semibold flex items-center gap-1">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#c6fd50]" />
+          <span className="text-highlight font-semibold flex items-center gap-1">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-highlight" />
             online
           </span>
         </div>
@@ -96,23 +96,23 @@ export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
           {/* WHO — Targeting Rules (Manus Chip Box) */}
           <div className="space-y-3">
             <div className="flex items-center justify-between font-mono">
-              <span className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">who — targeting rules</span>
-              <span className="text-[9px] text-[#c6fd50] bg-[#c6fd50]/15 px-2 py-0.5 rounded border border-[#c6fd50]/30 uppercase tracking-widest font-semibold">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">who — targeting rules</span>
+              <span className="text-xs text-highlight bg-highlight/15 px-2 py-0.5 rounded border border-highlight/30 uppercase tracking-widest font-semibold">
                 {selected.length > 0 ? `${selected.length} active` : "global rollout"}
               </span>
             </div>
             
-            <div className="flex flex-wrap gap-2 items-center min-h-[42px] p-2.5 rounded-xl border border-white/10 bg-[#1a1a17]">
+            <div className="flex flex-wrap gap-2 items-center min-h-[42px] p-2.5 rounded-xl border border-border bg-surface">
               {/* Render active dimension chips first */}
               {DIMENSIONS.filter((d) => selected.includes(d.id)).map((d) => (
                 <button
                   key={d.id}
                   type="button"
                   onClick={() => toggle(d.id)}
-                  className="font-mono text-xs bg-[#c6fd50]/15 text-[#c6fd50] border border-[#c6fd50]/40 px-2.5 py-1 rounded-lg flex items-center gap-1.5 hover:bg-[#c6fd50]/25 cursor-pointer transition-colors shadow-sm font-semibold"
+                  className="font-mono text-xs bg-highlight/15 text-highlight border border-highlight/40 px-2.5 py-1 rounded-lg flex items-center gap-1.5 hover:bg-highlight/25 cursor-pointer transition-colors shadow-sm font-semibold"
                 >
                   <span>{d.chip}</span>
-                  <span className="text-[10px] opacity-70">×</span>
+                  <span className="text-xs opacity-70">×</span>
                 </button>
               ))}
 
@@ -122,14 +122,14 @@ export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
                   key={d.id}
                   type="button"
                   onClick={() => toggle(d.id)}
-                  className="font-mono text-xs border border-dashed border-white/20 text-white/70 px-2.5 py-1 rounded-lg flex items-center gap-1.5 hover:border-white/40 hover:text-white cursor-pointer transition-colors"
+                  className="font-mono text-xs border border-dashed border-border text-muted-foreground px-2.5 py-1 rounded-lg flex items-center gap-1.5 hover:border-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                 >
                   <span>+ {d.chip}</span>
                 </button>
               ))}
               
               {selected.length === 0 && (
-                <span className="text-[11px] font-mono text-white/50 italic pl-1">
+                <span className="text-xs font-mono text-muted-foreground italic pl-1">
                   All contexts match (100% targeting scope)
                 </span>
               )}
@@ -139,22 +139,22 @@ export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
           {/* HOW MUCH — Rollout Control Panel */}
           <div className="space-y-3">
             <div className="flex items-center justify-between font-mono">
-              <label htmlFor="rollout-slider" className="text-[10px] text-white/60 uppercase tracking-wider font-semibold">
+              <label htmlFor="rollout-slider" className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
                 how much — rollout
               </label>
               <div className="flex items-center gap-2">
                 {isAnimating && (
-                  <span className="text-[9px] text-[#ffbf00] animate-pulse uppercase tracking-wider font-semibold">
+                  <span className="text-xs text-caution animate-pulse uppercase tracking-wider font-semibold">
                     running trace...
                   </span>
                 )}
-                <span className="text-xs font-bold text-[#c6fd50] bg-[#c6fd50]/15 border border-[#c6fd50]/30 px-2.5 py-0.5 rounded font-mono">
+                <span className="text-xs font-bold text-highlight bg-highlight/15 border border-highlight/30 px-2.5 py-0.5 rounded font-mono">
                   {rollout}%
                 </span>
               </div>
             </div>
 
-            <div className="relative flex flex-col sm:flex-row items-center gap-4 bg-[#1a1a17] border border-white/10 rounded-xl p-3.5">
+            <div className="relative flex flex-col sm:flex-row items-center gap-4 bg-surface border border-border rounded-xl p-3.5">
               <input
                 id="rollout-slider"
                 type="range"
@@ -167,8 +167,7 @@ export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
                   setRollout(Number(e.target.value));
                 }}
                 aria-valuetext={`${rollout} percent rollout`}
-                className="h-2 w-full sm:flex-1 cursor-pointer appearance-none rounded-full bg-[#0e0e0c] border border-white/20 transition-all focus:outline-none"
-                style={{ accentColor: "#c6fd50" }}
+                className="h-2 w-full sm:flex-1 cursor-pointer appearance-none rounded-full bg-surface-sunken border border-border transition-all focus:outline-none accent-highlight"
               />
               
               <div className="flex gap-1.5 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
@@ -181,10 +180,10 @@ export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
                       setRollout(v);
                     }}
                     className={cn(
-                      "px-2.5 py-1 font-mono text-[10px] border rounded-md transition-all cursor-pointer shadow-sm flex-1 sm:flex-initial text-center font-semibold",
+                      "px-2.5 py-1 font-mono text-xs border rounded-md transition-all cursor-pointer shadow-sm flex-1 sm:flex-initial text-center font-semibold",
                       rollout === v
-                        ? "border-[#c6fd50] text-[#c6fd50] bg-[#c6fd50]/15 font-bold shadow-[0_0_10px_rgba(198,253,80,0.15)]"
-                        : "border-white/10 text-white/60 hover:border-white/30 hover:bg-white/5 hover:text-white",
+                        ? "border-highlight text-highlight bg-highlight/15 font-bold shadow-[0_0_10px_color-mix(in_oklab,var(--highlight)_15%,transparent)]"
+                        : "border-border text-muted-foreground hover:border-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                     )}
                   >
                     {v}%
@@ -195,47 +194,47 @@ export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
           </div>
 
           {/* WHY — Terminal Trace Console */}
-          <div className="rounded-xl border border-white/10 bg-[#1a1a17] shadow-sm overflow-hidden">
+          <div className="rounded-xl border border-border bg-surface shadow-sm overflow-hidden">
             <button
               type="button"
               onClick={() => setTraceOpen((o) => !o)}
               aria-expanded={traceOpen}
-              className="flex w-full items-center justify-between px-4 py-3 text-left cursor-pointer hover:bg-white/[0.03] transition-colors"
+              className="flex w-full items-center justify-between px-4 py-3 text-left cursor-pointer hover:bg-foreground/[0.03] transition-colors"
             >
-              <span className="font-mono text-[10px] text-white/70 uppercase tracking-wider font-semibold">why — evaluation trace</span>
+              <span className="font-mono text-xs text-muted-foreground uppercase tracking-wider font-semibold">why — evaluation trace</span>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[9px] text-white/50">
+                <span className="font-mono text-xs text-muted-foreground">
                   {traceOpen ? "Collapse log" : "Expand log"}
                 </span>
                 <ChevronRight
-                  className={cn("h-3.5 w-3.5 transition-transform text-white/60", traceOpen && "rotate-90 text-[#c6fd50]")}
+                  className={cn("h-3.5 w-3.5 transition-transform text-muted-foreground", traceOpen && "rotate-90 text-highlight")}
                   aria-hidden
                 />
               </div>
             </button>
             
             {traceOpen && (
-              <div className="space-y-2 border-t border-white/10 bg-[#0e0e0c] p-4 font-mono text-[10px] leading-relaxed text-white/70">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
-                  <span className="text-white/40 text-[8px] uppercase tracking-wider font-bold">SYSTEM EVALUATION TRACE</span>
-                  <span className="text-white/50 text-[8px] tabular">
+              <div className="space-y-2 border-t border-border bg-surface-sunken p-4 font-mono text-xs leading-relaxed text-muted-foreground">
+                <div className="flex items-center justify-between border-b border-border pb-2 mb-2">
+                  <span className="text-muted-foreground text-xs uppercase tracking-wider font-bold">SYSTEM EVALUATION TRACE</span>
+                  <span className="text-muted-foreground text-xs tabular">
                     ctx_id: {SAMPLE_CONTEXT_ID} | bucket: {SAMPLE_BUCKET.toFixed(2)}
                   </span>
                 </div>
                 {trace.map((line, idx) => (
                   <div key={idx} className="flex justify-between gap-4 py-0.5">
-                    <span className="text-white/80">
-                      <span className="text-[#c6fd50] mr-1.5 font-bold">$</span>
+                    <span className="text-foreground/80">
+                      <span className="text-highlight mr-1.5 font-bold">$</span>
                       {line.rule}
                     </span>
-                    <span className={cn("font-semibold text-right", line.pass ? "text-[#c6fd50]" : "text-[#ff6b6b]")}>
+                    <span className={cn("font-semibold text-right", line.pass ? "text-highlight" : "text-conflict")}>
                       {line.pass ? "MATCH" : "MISMATCH"} (variation: {line.result})
                     </span>
                   </div>
                 ))}
-                <div className="border-t border-white/10 pt-2 mt-2 flex justify-between items-center font-bold">
-                  <span className="text-white text-[9px] uppercase tracking-wider">RESOLVED VARIATION</span>
-                  <span className={cn("px-2 py-0.5 rounded text-[10px]", variation === "ON" ? "bg-[#c6fd50]/15 text-[#c6fd50] border border-[#c6fd50]/30" : "bg-white/5 text-white/60 border border-white/10")}>
+                <div className="border-t border-border pt-2 mt-2 flex justify-between items-center font-bold">
+                  <span className="text-foreground text-xs uppercase tracking-wider">RESOLVED VARIATION</span>
+                  <span className={cn("px-2 py-0.5 rounded text-xs", variation === "ON" ? "bg-highlight/15 text-highlight border border-highlight/30" : "bg-foreground/5 text-muted-foreground border border-border")}>
                     {variation}
                   </span>
                 </div>
@@ -245,92 +244,92 @@ export function ReleaseSimulator({ compact = false }: { compact?: boolean }) {
         </div>
 
         {/* Right Column: Precise Impact Dashboard */}
-        <div className="flex flex-col justify-between space-y-6 border-t border-white/10 p-5 sm:p-6 lg:border-t-0 lg:border-l lg:border-white/10 lg:bg-[#171714]/60">
+        <div className="flex flex-col justify-between space-y-6 border-t border-border p-5 sm:p-6 lg:border-t-0 lg:border-l lg:border-border lg:bg-surface/60">
           
           {/* Main Stats Header */}
           <div className="space-y-1">
-            <p className="font-mono text-[10px] text-white/60 uppercase tracking-wider font-semibold">Projected Active Exposure</p>
+            <p className="font-mono text-xs text-muted-foreground uppercase tracking-wider font-semibold">Projected Active Exposure</p>
             <div className="flex items-baseline gap-2">
               <p
                 key={state.exposure}
-                className="animate-value-tick font-display text-5xl font-black tracking-tight text-[#c6fd50]"
+                className="animate-value-tick font-display text-4xl md:text-6xl font-black tracking-tight text-highlight"
               >
                 {formatCompact(state.exposure)}
               </p>
-              <span className="text-[11px] font-mono text-white/50 lowercase">
+              <span className="text-xs font-mono text-muted-foreground lowercase">
                 / {formatCompact(state.eligible)} eligible contexts
               </span>
             </div>
           </div>
 
           {/* Released vs Proposed Comparison Matrix */}
-          <div className="grid grid-cols-2 gap-4 border border-white/10 bg-[#1a1a17] rounded-xl p-4 font-mono">
+          <div className="grid grid-cols-2 gap-4 border border-border bg-surface rounded-xl p-4 font-mono">
             {/* Released (Baseline) */}
             <div className="space-y-1">
-              <span className="text-[8px] text-white/50 uppercase tracking-wider block font-bold">Released</span>
-              <span className="text-xl font-bold text-white/80 block">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider block font-bold">Released</span>
+              <span className="text-xl font-bold text-foreground/80 block">
                 {BASELINE_ROLLOUT}%
               </span>
-              <span className="text-[11px] text-white/50 block">
+              <span className="text-xs text-muted-foreground block">
                 {formatCompact(state.baselineExposure)} exposure
               </span>
             </div>
 
             {/* Proposed (Target) */}
-            <div className="space-y-1 border-l border-white/10 pl-4">
-              <span className="text-[8px] text-[#c6fd50] uppercase tracking-wider block font-bold">Proposed</span>
-              <span className="text-xl font-bold text-[#c6fd50] block">
+            <div className="space-y-1 border-l border-border pl-4">
+              <span className="text-xs text-highlight uppercase tracking-wider block font-bold">Proposed</span>
+              <span className="text-xl font-bold text-highlight block">
                 {rollout}%
               </span>
-              <span className="text-[11px] text-white block animate-value-tick font-semibold">
+              <span className="text-xs text-foreground block animate-value-tick font-semibold">
                 {formatCompact(state.exposure)} exposure
               </span>
             </div>
           </div>
 
           {/* Exposure Shift (Variance Delta) */}
-          <div className="flex items-center justify-between border border-white/10 bg-[#1a1a17] rounded-xl p-3.5 font-mono">
+          <div className="flex items-center justify-between border border-border bg-surface rounded-xl p-3.5 font-mono">
             <div>
-              <span className="text-[8px] text-white/50 uppercase tracking-wider block font-bold">Exposure Delta</span>
-              <span className="text-[11px] text-white/80 block font-medium">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider block font-bold">Exposure Delta</span>
+              <span className="text-xs text-foreground/80 block font-medium">
                 {formatFull(state.eligible)} eligible total
               </span>
             </div>
             <div className="text-right">
               <span className={cn(
-                "text-lg font-black tracking-tight block animate-value-tick",
-                state.delta > 0 ? "text-[#ffbf00]" : state.delta < 0 ? "text-[#c6fd50]" : "text-white/60"
+                "text-xl font-black tracking-tight block animate-value-tick",
+                state.delta > 0 ? "text-caution" : state.delta < 0 ? "text-highlight" : "text-muted-foreground"
               )}>
                 {formatDelta(state.delta)}
               </span>
-              <span className="text-[8px] text-white/50 uppercase tracking-wider block">
+              <span className="text-xs text-muted-foreground uppercase tracking-wider block">
                 audience shift
               </span>
             </div>
           </div>
 
           {/* Console Parameter Checklist (Metadata Grid) */}
-          <div className="space-y-2.5 border-t border-white/10 pt-4 font-mono text-[9px] uppercase tracking-wider">
+          <div className="space-y-2.5 border-t border-border pt-4 font-mono text-xs uppercase tracking-wider">
             <div className="flex justify-between items-center py-1">
-              <span className="text-white/50 font-semibold">Plan Distribution</span>
-              <span className="font-bold text-white/90">
+              <span className="text-muted-foreground font-semibold">Plan Distribution</span>
+              <span className="font-bold text-foreground/90">
                 {state.planMix.map((p) => `${p.label} ${p.share}%`).join(" / ")}
               </span>
             </div>
             <div className="flex justify-between items-center py-1">
-              <span className="text-white/50 font-semibold">Enterprise Affected</span>
+              <span className="text-muted-foreground font-semibold">Enterprise Affected</span>
               <div className="flex items-center gap-1.5">
-                <span className={cn("inline-block h-1.5 w-1.5 rounded-full", state.enterpriseExposure > 0 ? "bg-[#ffbf00] animate-pulse" : "bg-[#c6fd50]")} />
-                <span className={cn("font-bold", state.enterpriseExposure > 0 ? "text-[#ffbf00]" : "text-white")}>
+                <span className={cn("inline-block h-1.5 w-1.5 rounded-full", state.enterpriseExposure > 0 ? "bg-caution animate-pulse" : "bg-highlight")} />
+                <span className={cn("font-bold", state.enterpriseExposure > 0 ? "text-caution" : "text-foreground")}>
                   {state.enterpriseExposure > 0 ? formatCompact(state.enterpriseExposure) : "0"}
                 </span>
               </div>
             </div>
             <div className="flex justify-between items-center py-1">
-              <span className="text-white/50 font-semibold">Rule Conflicts</span>
+              <span className="text-muted-foreground font-semibold">Rule Conflicts</span>
               <div className="flex items-center gap-1.5">
-                <span className={cn("inline-block h-1.5 w-1.5 rounded-full", state.conflicts > 0 ? "bg-[#ff6b6b] animate-pulse" : "bg-[#c6fd50]")} />
-                <span className={cn("font-bold", state.conflicts > 0 ? "text-[#ff6b6b]" : "text-white")}>
+                <span className={cn("inline-block h-1.5 w-1.5 rounded-full", state.conflicts > 0 ? "bg-conflict animate-pulse" : "bg-highlight")} />
+                <span className={cn("font-bold", state.conflicts > 0 ? "text-conflict" : "text-foreground")}>
                   {state.conflicts > 0 ? `${state.conflicts} active` : "none"}
                 </span>
               </div>

@@ -5,7 +5,7 @@ import { WorkflowSection } from '../components/landing/WorkflowSection';
 import { ReleaseSimulator } from '../components/landing/ReleaseSimulator';
 import { BoundariesSection } from '../components/landing/BoundariesSection';
 import { DeveloperSection } from '../components/landing/DeveloperSection';
-import { ProofSection } from '../components/landing/ProofSection';
+import { PeopleSection } from '../components/landing/PeopleSection';
 import { FAQSection } from '../components/landing/FAQSection';
 import { FinalCta } from '../components/landing/FinalCta';
 import { FooterSection } from '../components/landing/FooterSection';
@@ -13,13 +13,16 @@ import { Section } from '../components/landing/primitives';
 
 export function LandingPage() {
   return (
-    <div className="relative min-h-screen text-[var(--color-foreground)] bg-[var(--color-background)] font-sans antialiased">
+    <div className="relative min-h-screen text-foreground bg-background font-sans antialiased">
 
       {/* Fixed Navbar */}
       <Navbar />
 
       {/* Hero — Impact preview above the fold */}
       <HeroSection />
+
+      {/* People — who carries a release, and what they need */}
+      <PeopleSection />
 
       {/* Problem — A rollout % is a control, not an answer */}
       <ProblemSection />
@@ -30,12 +33,12 @@ export function LandingPage() {
       {/* Release Simulator — Centerpiece: WHO / HOW MUCH / WHAT IF / WHY */}
       <Section id="preview" surface="ink">
         <div className="space-y-4 mb-8">
-          <p className="label-mono text-[var(--color-lime)]">Simulation</p>
-          <h2 className="max-w-2xl text-3xl leading-[1.05] sm:text-4xl font-black">
+          <p className="label-mono text-highlight">Simulation</p>
+          <h2 className="max-w-2xl text-2xl leading-[1.05] sm:text-4xl font-black">
             See the blast radius before you toggle.
           </h2>
-          <p className="max-w-xl text-sm leading-relaxed text-[var(--color-secondary-text)]">
-            Interactive evaluation console. Simulate rollout target adjustments against current baseline settings to calculate exact context exposure change.
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Drag the rollout, change the audience, and watch who's in. Nothing here touches production.
           </p>
         </div>
         <ReleaseSimulator />
@@ -46,9 +49,6 @@ export function LandingPage() {
 
       {/* Developer — Java SDK + HTTP API */}
       <DeveloperSection />
-
-      {/* Proof — Infrastructure + architecture */}
-      <ProofSection />
 
       {/* FAQ */}
       <FAQSection />

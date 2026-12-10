@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { Play, Plus, Trash2 } from 'lucide-react';
+import { Play, Plus, Trash2, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { type Feature, type EvaluationContext } from '../../types';
 
 interface AttributeRow {
@@ -60,127 +65,104 @@ export const EvaluationContextForm: React.FC<EvaluationContextFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleFormSubmit} className="space-y-4">
-      {/* Feature Selector */}
-      <div>
-        <label className="mb-1.5 block font-mono text-xs text-[var(--cream)]/70">
-          Feature
-        </label>
+    <form onSubmit={handleFormSubmit} className="grid gap-4">
+      <div className="grid gap-2">
+        <Label htmlFor="eval-feature">Flag</Label>
         {features.length > 0 ? (
-          <select
-            value={selectedFeatureKey}
-            onChange={e => onSelectFeatureKey(e.target.value)}
-            className="w-full rounded-xl border border-[var(--color-line)] bg-[#1c1c1a] px-3.5 py-2.5 font-mono text-xs text-[var(--cream)] focus:border-[var(--color-lime)] focus:outline-none cursor-pointer"
-          >
-            {features.map(f => (
-              <option key={f.id} value={f.key} className="bg-[#131311] text-[var(--cream)]">
-                {f.name} ({f.key})
-              </option>
-            ))}
-          </select>
+          <Select value={selectedFeatureKey} onValueChange={onSelectFeatureKey}>
+            <SelectTrigger id="eval-feature" className="w-full font-mono">
+              <SelectValue placeholder="Choose a flag" />
+            </SelectTrigger>
+            <SelectContent>
+              {features.map((f) => (
+                <SelectItem key={f.id} value={f.key} className="font-mono">
+                  {f.key}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         ) : (
-          <input
-            type="text"
+          <Input
+            id="eval-feature"
             value={selectedFeatureKey}
-            onChange={e => onSelectFeatureKey(e.target.value)}
-            className="w-full rounded-xl border border-[var(--color-line)] bg-[#1c1c1a] px-3.5 py-2.5 font-mono text-xs text-[var(--cream)] focus:border-[var(--color-lime)] focus:outline-none"
+            onChange={(e) => onSelectFeatureKey(e.target.value)}
+            className="font-mono"
             placeholder="e.g. checkout-v2"
           />
         )}
       </div>
 
-      {/* Context Key */}
-      <div>
-        <label className="mb-1.5 block font-mono text-xs text-[var(--cream)]/70">
-          Context Key
-        </label>
-        <input
-          type="text"
+      <div className="grid gap-2">
+        <Label htmlFor="eval-context-key">Context key</Label>
+        <Input
+          id="eval-context-key"
           value={contextKey}
-          onChange={e => onChangeContextKey(e.target.value)}
+          onChange={(e) => onChangeContextKey(e.target.value)}
           placeholder="e.g. user-123"
-          className="w-full rounded-xl border border-[var(--color-line)] bg-[#1c1c1a] px-3.5 py-2.5 font-mono text-xs text-[var(--cream)] placeholder:text-[var(--cream)]/30 focus:border-[var(--color-lime)] focus:outline-none"
+          className="font-mono"
+          aria-describedby="eval-context-hint"
         />
+        <p id="eval-context-hint" className="text-xs text-muted-foreground">
+          Usually a user or account ID. The same key always lands in the same rollout bucket.
+        </p>
       </div>
 
-      {/* Context Attributes (Optional context data) */}
-      <div className="pt-1">
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => setShowAttributes(!showAttributes)}
-            className="font-mono text-xs text-[var(--cream)]/60 hover:text-[var(--cream)] transition cursor-pointer"
-          >
-            {showAttributes ? '− Hide context attributes' : '+ Add optional context attributes'}
-          </button>
-        </div>
+      <div className="grid gap-3">
+        <Button
+          type="button"
+          variant="link"
+          className="h-auto justify-start p-0 text-muted-foreground"
+          aria-expanded={showAttributes}
+          onClick={() => setShowAttributes(!showAttributes)}
+        >
+          <ChevronRight className={cn('transition-transform', showAttributes && 'rotate-90')} />
+          Context attributes (optional)
+        </Button>
 
         {showAttributes && (
-          <div className="mt-3 space-y-2 rounded-xl border border-[var(--color-line)] bg-[#1c1c1a] p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] font-semibold text-[var(--cream)]/80">
-                Context attributes
-              </span>
-              <button
-                type="button"
-                onClick={handleAddAttribute}
-                className="inline-flex items-center gap-1 rounded bg-[#131311] border border-[var(--color-line)] px-2 py-0.5 font-mono text-[10px] text-[var(--color-lime)] hover:bg-[var(--color-lime)] hover:text-[var(--color-ink)] transition cursor-pointer"
-              >
-                <Plus className="h-3 w-3" /> Add
-              </button>
-            </div>
-            
-            <p className="font-mono text-[10px] text-[var(--cream)]/50">
-              Sent as part of EvaluationContext. Attributes are reserved context data and do not currently alter evaluation.
+          <div className="grid gap-3 rounded-md border border-border bg-muted p-4">
+            <p className="text-xs text-muted-foreground">
+              Sent with the request. Evaluation doesn't use attributes yet; they're reserved for targeting rules.
             </p>
-
-            {attributes.length === 0 ? (
-              <p className="font-mono text-[10px] text-[var(--cream)]/40 italic pt-1">
-                No attributes specified.
-              </p>
-            ) : (
-              <div className="space-y-2 pt-1">
-                {attributes.map(attr => (
-                  <div key={attr.id} className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      placeholder="key (e.g. country)"
-                      value={attr.key}
-                      onChange={e => handleUpdateAttribute(attr.id, 'key', e.target.value)}
-                      className="w-1/2 rounded-lg border border-[var(--color-line)] bg-[#131311] px-2.5 py-1 font-mono text-xs text-[var(--cream)] focus:outline-none"
-                    />
-                    <span className="font-mono text-xs text-[var(--cream)]/40">:</span>
-                    <input
-                      type="text"
-                      placeholder="value (e.g. IN)"
-                      value={attr.value}
-                      onChange={e => handleUpdateAttribute(attr.id, 'value', e.target.value)}
-                      className="w-1/2 rounded-lg border border-[var(--color-line)] bg-[#131311] px-2.5 py-1 font-mono text-xs text-[var(--cream)] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveAttribute(attr.id)}
-                      className="text-rose-400 hover:text-rose-300 p-1 cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                ))}
+            {attributes.map((attr, idx) => (
+              <div key={attr.id} className="flex items-center gap-2">
+                <Input
+                  aria-label={`Attribute ${idx + 1} name`}
+                  placeholder="country"
+                  value={attr.key}
+                  onChange={(e) => handleUpdateAttribute(attr.id, 'key', e.target.value)}
+                  className="font-mono"
+                />
+                <Input
+                  aria-label={`Attribute ${idx + 1} value`}
+                  placeholder="IN"
+                  value={attr.value}
+                  onChange={(e) => handleUpdateAttribute(attr.id, 'value', e.target.value)}
+                  className="font-mono"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remove attribute ${idx + 1}`}
+                  className="shrink-0 hover:text-destructive"
+                  onClick={() => handleRemoveAttribute(attr.id)}
+                >
+                  <Trash2 />
+                </Button>
               </div>
-            )}
+            ))}
+            <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={handleAddAttribute}>
+              <Plus /> Add attribute
+            </Button>
           </div>
         )}
       </div>
 
-      {/* Evaluate Button */}
-      <button
-        type="submit"
-        disabled={isLoading || !contextKey.trim() || !selectedFeatureKey}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-lime)] py-2.5 font-mono text-xs font-bold text-[var(--color-ink)] transition hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-md mt-2"
-      >
-        <Play className="h-3.5 w-3.5 fill-current" />
-        {isLoading ? 'Evaluating...' : 'Evaluate'}
-      </button>
+      <Button type="submit" disabled={isLoading || !contextKey.trim() || !selectedFeatureKey}>
+        <Play />
+        {isLoading ? 'Evaluating…' : 'Evaluate'}
+      </Button>
     </form>
   );
 };

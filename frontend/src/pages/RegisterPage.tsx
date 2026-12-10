@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { registerApi } from '../api/auth';
-import { AuthGraphic } from '../components/AuthGraphic';
-import { ArrowLeft, User, Mail, KeyRound, AlertTriangle, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { InlineError } from '@/components/ui/inline-error';
+import { AuthShell } from '../components/AuthShell';
+import { ArrowRight } from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
   const [name, setName] = useState('');
@@ -49,124 +53,63 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-screen flex flex-col md:flex-row bg-[#fffdf6] text-[#131311] select-none font-display">
-      
-      {/* Back to Home Header button */}
-      <Link 
-        to="/" 
-        className="absolute top-6 left-6 z-30 flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[#131311] hover:underline"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
-      </Link>
-
-      {/* Left side: Editorial Cream registration form */}
-      <div className="w-full md:w-1/2 min-h-screen flex flex-col justify-center px-8 md:px-20 py-20 relative bg-[#fffdf6] bg-grid-light">
-        <div className="max-w-md w-full mx-auto space-y-8 relative z-10">
-          
-          {/* Header titles */}
-          <div className="space-y-2">
-            <span className="font-mono text-[9px] font-bold text-[#131311] uppercase tracking-widest bg-[#131311]/5 px-2 py-0.5 rounded border border-[#131311]/15 inline-block">
-              // REGISTER ACCOUNT
-            </span>
-            <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tight leading-none">
-              CREATE<br />
-              ACCOUNT.
-            </h1>
-            <p className="text-xs text-[#575755] font-medium leading-relaxed">
-              Start setting up environments, flag segments, and target rules on our sub-0.05ms edge network.
-            </p>
+    <AuthShell
+      title="Create your account"
+      description="Start shipping features behind flags. Setup takes about a minute."
+      footer={
+        <span>
+          Already have an account?{' '}
+          <Link to="/login" className="font-semibold text-foreground underline underline-offset-4 hover:text-highlight-foreground">
+            Log in
+          </Link>
+        </span>
+      }
+    >
+      <form onSubmit={handleRegister} className="grid gap-4" noValidate>
+        {error && <InlineError message={error} onDismiss={() => setError(null)} />}
+          <div className="grid gap-2">
+            <Label htmlFor="register-name">Name</Label>
+            <Input
+              id="register-name"
+              type="text"
+              required
+              autoComplete="name"
+              placeholder="Ada Lovelace"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
-
-          {/* Validation Alert */}
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-600 rounded p-4 flex items-start gap-2.5 text-xs font-mono">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleRegister} className="space-y-4">
-            
-            {/* Full Name input */}
-            <div className="space-y-1.5">
-              <label className="text-[9px] font-mono font-bold text-[#575755] uppercase tracking-wider flex items-center gap-1.5">
-                <User className="w-3 h-3 text-[#131311]" /> Full Name
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Neha Sharma"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-white/50 border-2 border-[#131311] rounded px-4 py-3 text-xs font-mono text-[#131311] focus:outline-none focus:bg-white"
-              />
-            </div>
-
-            {/* Email input */}
-            <div className="space-y-1.5">
-              <label className="text-[9px] font-mono font-bold text-[#575755] uppercase tracking-wider flex items-center gap-1.5">
-                <Mail className="w-3 h-3 text-[#131311]" /> Email Address
-              </label>
-              <input
-                type="email"
-                required
-                placeholder="developer@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-white/50 border-2 border-[#131311] rounded px-4 py-3 text-xs font-mono text-[#131311] focus:outline-none focus:bg-white"
-              />
-            </div>
-
-            {/* Password input */}
-            <div className="space-y-1.5">
-              <label className="text-[9px] font-mono font-bold text-[#575755] uppercase tracking-wider flex items-center gap-1.5">
-                <KeyRound className="w-3 h-3 text-[#131311]" /> Password
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="Minimum 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-white/50 border-2 border-[#131311] rounded px-4 py-3 text-xs font-mono text-[#131311] focus:outline-none focus:bg-white"
-              />
-            </div>
-
-            {/* Submit button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-4 bg-[#131311] text-white hover:bg-black font-display font-black text-xs uppercase tracking-widest rounded transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span>{loading ? 'CREATING ACCOUNT...' : 'PROCEED TO ACCOUNT'}</span>
-              <ArrowRight className="w-4 h-4 text-[#c6fd50]" />
-            </button>
-
-          </form>
-
-          {/* Bottom text Link */}
-          <div className="pt-4 border-t border-[#131311]/10 flex justify-between items-center text-xs font-mono relative">
-            <span className="text-[#575755]">Already have an account?</span>
-            <Link to="/login" className="font-bold underline hover:text-black">
-              Log in instead →
-            </Link>
-            
-            {/* Handwritten note next to link */}
-            <span className="font-handwritten text-base text-emerald-800 absolute -bottom-6 -left-2 rotate-[2deg] hidden sm:inline-block">
-              // Instant onboarding guarantee
-            </span>
+          <div className="grid gap-2">
+            <Label htmlFor="register-email">Email</Label>
+            <Input
+              id="register-email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@company.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
-
-        </div>
-      </div>
-
-      {/* Right side: Dark Charcoal edge maps animation */}
-      <div className="hidden md:block w-1/2 min-h-screen border-l border-[#131311]/15">
-        <AuthGraphic />
-      </div>
-
-    </div>
+          <div className="grid gap-2">
+            <Label htmlFor="register-password">Password</Label>
+            <Input
+              id="register-password"
+              type="password"
+              required
+              autoComplete="new-password"
+              minLength={8}
+              placeholder="At least 8 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          <Button type="submit" size="lg" disabled={loading} className="mt-2 w-full">
+            {loading ? 'Creating account…' : 'Create account'}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </form>
+    </AuthShell>
   );
 };
 
