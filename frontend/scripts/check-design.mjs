@@ -191,6 +191,31 @@ export function checkContrast(css, file = 'src/index.css') {
   return findings;
 }
 
+// Section surfaces (.surface-ink etc.) may re-scope theme tokens, but only by
+// referring to other tokens: every value must be var(...) or color-mix(...).
+// Literal colours belong in the :root and [data-theme="light"] blocks.
+const SURFACE_BLOCK = /(?:^|[\s};])(\.surface-[\w-]+)\s*\{([^}]*)\}/g;
+const DECL = /([\w-]+)\s*:\s*([^;]+)/g;
+
+export function checkSurfaceBlocks(css, file = 'src/index.css') {
+  const findings = [];
+  for (const m of css.matchAll(SURFACE_BLOCK)) {
+    const bodyStart = m.index + m[0].indexOf('{') + 1;
+    const body = m[2].replace(/\/\*[\s\S]*?\*\//g, (c) => ' '.repeat(c.length));
+    for (const d of body.matchAll(DECL)) {
+      const value = d[2].trim();
+      if (/^(?:var|color-mix)\(/.test(value)) continue;
+      findings.push({
+        file,
+        line: lineAt(css, bodyStart + d.index),
+        rule: 'surface-token',
+        match: `${m[1]} ${d[1]}: ${value} (use var() or color-mix() of theme tokens)`,
+      });
+    }
+  }
+  return findings;
+}
+
 function sourceFiles(path) {
   if (statSync(path).isFile()) return /\.tsx?$/.test(path) ? [path] : [];
   return readdirSync(path).flatMap((name) => sourceFiles(join(path, name)));
@@ -202,7 +227,9 @@ function main(args) {
     .flatMap(sourceFiles)
     .flatMap((file) => checkSource(readFileSync(file, 'utf8'), relative(process.cwd(), file)));
   const cssPath = resolve(dirname(fileURLToPath(import.meta.url)), '../src/index.css');
-  findings.push(...checkContrast(readFileSync(cssPath, 'utf8'), relative(process.cwd(), cssPath)));
+  const css = readFileSync(cssPath, 'utf8');
+  findings.push(...checkContrast(css, relative(process.cwd(), cssPath)));
+  findings.push(...checkSurfaceBlocks(css, relative(process.cwd(), cssPath)));
 
   for (const f of findings) console.log(`${f.file}:${f.line} ${f.rule} ${f.match}`);
   console.log(findings.length ? `${findings.length} design findings` : 'design check passed');

@@ -198,7 +198,45 @@
 
 @utility surface-ink-card {
   background: var(--surface-inverse);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in oklab, var(--inverse-foreground) 14%, transparent);
+  color: var(--inverse-foreground);
+}
+
+/* ─── Section surfaces ───────────────────────────────────────────── */
+
+/*
+ * Plain, unlayered classes on purpose: they beat the layered bg-* / text-*
+ * utilities that sit beside them (e.g. Section in landing/primitives.tsx),
+ * as they did before the rebrand. Values are tokens only.
+ */
+
+/* Page surface. */
+.surface-cream {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Secondary narrative surface. */
+.surface-sand {
+  background-color: var(--surface-sunken);
+  color: var(--foreground);
+}
+
+/*
+ * Inverse panel. Re-scopes the theme tokens so children using text-foreground,
+ * text-muted-foreground, border-border, text-highlight, bg-surface,
+ * bg-surface-sunken (and the legacy aliases) read correctly on it.
+ */
+.surface-ink {
+  background-color: var(--surface-inverse);
+  color: var(--inverse-foreground);
+  --foreground: var(--inverse-foreground);
+  --muted-foreground: var(--inverse-muted);
+  --highlight: var(--inverse-highlight);
+  --highlight-foreground: var(--inverse-highlight);
+  --border: color-mix(in oklab, var(--inverse-foreground) 14%, transparent);
+  --surface: color-mix(in oklab, var(--inverse-foreground) 6%, var(--surface-inverse));
+  --surface-sunken: color-mix(in oklab, black 25%, var(--surface-inverse));
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────────── */

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { checkSource, checkContrast, THEME_TOKENS } from './check-design.mjs';
+import { checkSource, checkContrast, checkSurfaceBlocks, THEME_TOKENS } from './check-design.mjs';
 
 const rules = (src) => checkSource(src, 'x.tsx').map(f => f.rule);
 
@@ -145,8 +145,27 @@ test('accepts img with alt after an arrow prop', () => assert.deepEqual(rules('<
 
 const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 test('index.css passes contrast', () => assert.deepEqual(checkContrast(indexCss), []));
-test('index.css has no surface-* theme blocks left', () =>
-  assert.doesNotMatch(indexCss, /\.surface-(ink|cream|sand)\s*\{/));
+test('index.css surface-* blocks only re-scope tokens via var()/color-mix()', () =>
+  assert.deepEqual(checkSurfaceBlocks(indexCss), []));
+test('surface blocks may override tokens with var() and color-mix()', () =>
+  assert.deepEqual(
+    checkSurfaceBlocks(`.surface-ink {
+  background-color: var(--surface-inverse);
+  /* comment: #fff is fine here */
+  --foreground: var(--inverse-foreground);
+  --border: color-mix(in oklab, var(--inverse-foreground) 14%, transparent);
+}`),
+    [],
+  ));
+test('surface blocks may not use literal colours', () => {
+  const findings = checkSurfaceBlocks(`.surface-ink {
+  --foreground: var(--inverse-foreground);
+  --surface: oklch(0.235 0.004 91.2);
+  color: #fffdf6;
+}`);
+  assert.deepEqual(findings.map((f) => [f.line, f.rule]), [[3, 'surface-token'], [4, 'surface-token']]);
+  assert.match(findings[0].match, /^\.surface-ink --surface: oklch/);
+});
 test('reduced motion covers loops', () => {
   const block = indexCss.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/);
   assert.ok(block, 'reduced-motion block not found');
