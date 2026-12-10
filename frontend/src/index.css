@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /*
  * flags.dev design system
@@ -325,7 +326,14 @@
   .animate-ping,
   .animate-fade-up,
   .animate-spin,
-  .animate-bounce {
+  .animate-bounce,
+  .animate-in,
+  .animate-out {
     animation: none;
+  }
+  [data-slot="switch-thumb"],
+  [data-slot="rollout-dot"],
+  [data-slot="rollout-bar-fill"] {
+    transition: none;
   }
 }
