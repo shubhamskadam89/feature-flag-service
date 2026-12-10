@@ -81,7 +81,23 @@ const PALETTE = `:root {
 `;
 
 test('full palette passes', () => assert.deepEqual(checkContrast(PALETTE), []));
-test('exports the 19 theme tokens', () => assert.equal(THEME_TOKENS.length, 19));
+test('exports exactly the 19 theme tokens', () =>
+  assert.deepEqual(THEME_TOKENS, [
+    '--background', '--surface', '--surface-sunken', '--surface-sidebar', '--surface-inverse', '--border',
+    '--foreground', '--muted-foreground', '--brand', '--brand-foreground', '--highlight', '--highlight-foreground',
+    '--on-highlight', '--ring', '--control-off', '--destructive', '--inverse-foreground', '--inverse-muted',
+    '--inverse-highlight',
+  ]));
+test('light block falls back to :root for a missing token', () => {
+  const f = checkContrast(':root{--background:#fffdf6;}\n[data-theme="light"]{--foreground:#f0f0f0;}');
+  const hit = f.find((x) => /^\[data-theme="light"\] --foreground on --background /.test(x.match));
+  assert.ok(hit);
+  assert.equal(hit.line, 2);
+});
+test('no light block means no missing-token findings', () => {
+  const f = checkContrast(':root{--background:#1c1b22;--foreground:#2a2930;}');
+  assert.ok(!f.some((x) => /is missing/.test(x.match)));
+});
 test('parses hex tokens', () => {
   const f = checkContrast(':root{--background:#1c1b22;--foreground:#2a2930;}');
   assert.ok(f.some((x) => /:root --foreground on --background/.test(x.match)));
@@ -115,6 +131,12 @@ test('flags banned imports', () => {
   assert.deepEqual(rules("import A from '@aceternity/ui';"), ['banned-import']);
   assert.deepEqual(rules("const m = await import('animate-ui');"), ['banned-import']);
 });
+test('flags side-effect and require imports', () => {
+  assert.deepEqual(rules("import 'gsap';"), ['banned-import']);
+  assert.deepEqual(rules("import 'animate-ui/styles.css';"), ['banned-import']);
+  assert.deepEqual(rules("const g = require('gsap');"), ['banned-import']);
+});
+test('allows packages that only share a prefix', () => assert.deepEqual(rules("import x from 'gsap-trial';"), []));
 test('allows motion imports', () => assert.deepEqual(rules("import { motion } from 'motion/react';"), []));
 test('flags img without alt after an arrow prop', () => assert.deepEqual(rules('<img src={s} onLoad={() => f()} />'), ['img-alt']));
 test('accepts img with alt after an arrow prop', () => assert.deepEqual(rules('<img onLoad={() => f()} alt="" />'), []));

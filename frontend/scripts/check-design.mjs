@@ -13,10 +13,11 @@ const LINE_RULES = [
   { rule: 'arbitrary-spacing', re: /\b-?[pm][xytblr]?-\[|\bgap(-[xy])?-\[/g },
   { rule: 'bg-white', re: /\bbg-white\b/g },
   { rule: 'off-scale-text', re: /\btext-(lg|3xl|5xl|7xl|8xl|9xl)\b/g },
-  // Packages we take inspiration from but never install (or any subpath of them).
+  // Packages we take inspiration from but never install (or any subpath of them),
+  // via from, side-effect import, dynamic import() or require().
   {
     rule: 'banned-import',
-    re: /(?:\bfrom\s*|\bimport\s*\(\s*)(['"])(?:react-bits|animate-ui|gsap|@aceternity)(?:\/[^'"]*)?\1/g,
+    re: /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"])(?:react-bits|animate-ui|gsap|@aceternity)(?:\/[^'"]*)?\1/g,
   },
   { rule: 'banned-copy', re: /effortless|seamless|modern teams|ai-powered|blazing|next-gen|trusted by/gi },
 ];
