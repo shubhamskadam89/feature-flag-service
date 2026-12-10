@@ -57,13 +57,22 @@ Each source below was checked against its license file on 2026-12-11.
 | Magic UI | MIT | May copy individual components (e.g. number ticker), restyled to our tokens |
 | Motion Primitives | MIT | May copy individual components (e.g. text transitions, animated group) |
 | lucide-react | ISC | Icons (already used) |
-| **React Bits** | MIT + Commons Clause | **Not allowed.** It forbids redistributing the components. |
-| **Animate UI** | MIT + Commons Clause | **Not allowed** |
-| **Aceternity UI** | Custom licence | **Not allowed.** It forbids redistributing the source files. |
-| **GSAP** | Custom "no charge" licence | **Not allowed.** It is not OSI open source. |
-| 21st.dev | Varies per component | Only components whose own license is MIT, Apache-2.0 or ISC |
+| **React Bits** | MIT + Commons Clause | **Inspiration only.** Do not copy, port or install the code. |
+| **Animate UI** | MIT + Commons Clause | **Inspiration only** |
+| **Aceternity UI** | Custom licence | **Inspiration only** |
+| **GSAP** | Custom "no charge" licence | Not used. Motion covers what we need. |
+| 21st.dev | Varies per component | Copy only components whose own license is MIT, Apache-2.0 or ISC. Others are inspiration only. |
 
-Every copied component keeps its copyright notice. It also gets a line in `frontend/THIRD_PARTY_NOTICES.md` naming the source, the license and the file it landed in. The design check script fails if code imports from the four disallowed packages (`react-bits`, `animate-ui`, `gsap`, `@aceternity`).
+**Inspiration only** means we may study a component's demo and rebuild the same effect ourselves with Motion and our tokens. The rules:
+
+- Work from the visible behaviour (what moves, when, how fast), not from their source file.
+- Write our own structure and names.
+- The result must still pass the anti-goals.
+- The PR names the component that inspired it, for example "inspired by React Bits CountUp".
+
+Ideas and visual effects are free to reuse. A line-by-line rewrite of their code with renamed variables still counts as copying.
+
+Every copied component keeps its copyright notice. It also gets a line in `frontend/THIRD_PARTY_NOTICES.md` naming the source, the license and the file it landed in. The design check script fails if code imports from the packages we don't install (`react-bits`, `animate-ui`, `gsap`, `@aceternity`).
 
 ## Theme tokens
 
