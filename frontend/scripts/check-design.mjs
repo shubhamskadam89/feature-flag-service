@@ -7,9 +7,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const LINE_RULES = [
   // In-page anchors (href="#add") and HTML entities (&#123;) are not colors.
   { rule: 'raw-color', re: /(?<!(?:href|to)="|&)#[0-9a-fA-F]{3,8}\b|rgba?\(/g },
-  { rule: 'arbitrary-text-size', re: /text-\[\d+(px|rem)\]/g },
+  { rule: 'arbitrary-text-size', re: /text-\[(?:\d*\.)?\d+(px|rem)\]/g },
   { rule: 'arbitrary-var-color', re: /(text|bg|border|ring|fill|stroke)-\[var\(--color-[a-z-]+\)\]/g },
-  { rule: 'banned-radius', re: /rounded-(2xl|3xl)\b/g },
+  { rule: 'banned-radius', re: /rounded-(?:[a-z]{1,2}-)?(2xl|3xl)\b/g },
   { rule: 'arbitrary-spacing', re: /\b-?[pm][xytblr]?-\[|\bgap(-[xy])?-\[/g },
   { rule: 'bg-white', re: /\bbg-white\b/g },
   { rule: 'off-scale-text', re: /\btext-(lg|3xl|5xl|7xl|8xl|9xl)\b/g },
@@ -29,7 +29,7 @@ export function checkSource(source, file) {
     }
   });
   for (const m of source.matchAll(IMG_TAG)) {
-    if (!/\balt=/.test(m[0])) {
+    if (!/(?<![\w-])alt=/.test(m[0])) {
       findings.push({ file, line: lineAt(source, m.index), rule: 'img-alt', match: m[0].split('\n')[0] });
     }
   }
@@ -60,7 +60,8 @@ const contrastRatio = (fg, bg) => {
 };
 
 const BLOCK = /(?:^|[\s};])(:root|\.surface-(?:cream|sand|ink))\s*\{([^}]*)\}/g;
-const OKLCH_DECL = /(--[a-z-]+)\s*:\s*oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/g;
+const CUSTOM_PROP_DECL = /(--[a-z-]+)\s*:\s*([^;]+)/g;
+const OKLCH_LITERAL = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/;
 
 // Text tokens and the background tokens each block must contrast with.
 const CONTRAST_CHECKS = {
@@ -77,8 +78,11 @@ function parseBlocks(css) {
   for (const m of css.matchAll(BLOCK)) {
     const bodyStart = m.index + m[0].indexOf('{') + 1;
     const vars = new Map();
-    for (const d of m[2].matchAll(OKLCH_DECL)) {
-      vars.set(d[1], { L: +d[2], C: +d[3], h: +d[4], line: lineAt(css, bodyStart + d.index) });
+    for (const d of m[2].matchAll(CUSTOM_PROP_DECL)) {
+      const line = lineAt(css, bodyStart + d.index);
+      const value = d[2].trim();
+      const o = value.match(OKLCH_LITERAL);
+      vars.set(d[1], o ? { L: +o[1], C: +o[2], h: +o[3], line } : { unparseable: value, selector: m[1], line });
     }
     blocks.push({ selector: m[1], vars });
   }
@@ -89,15 +93,31 @@ export function checkContrast(css, file = 'src/index.css') {
   const blocks = parseBlocks(css);
   const rootVars = new Map(blocks.filter((b) => b.selector === ':root').flatMap((b) => [...b.vars]));
   const findings = [];
+  const reportedUnparseable = new Set();
   for (const { selector, vars } of blocks) {
-    const lookup = (name) => vars.get(name) ?? rootVars.get(name);
+    // A token that is declared but not a literal oklch(L C H) cannot be checked: report it
+    // (once, where it is declared) rather than silently using another block's value.
+    const lookup = (name) => {
+      const color = vars.get(name) ?? rootVars.get(name);
+      if (!color?.unparseable) return color;
+      const key = `${color.selector} ${name}`;
+      if (!reportedUnparseable.has(key)) {
+        reportedUnparseable.add(key);
+        findings.push({
+          file,
+          line: color.line,
+          rule: 'contrast',
+          match: `${key} is unparseable (${color.unparseable}); use a literal oklch(L C H)`,
+        });
+      }
+      return undefined;
+    };
     const { fg, bg } = CONTRAST_CHECKS[selector];
     for (const fgName of fg) {
       const fgColor = lookup(fgName);
-      if (!fgColor) continue;
       for (const bgName of bg) {
         const bgColor = lookup(bgName);
-        if (!bgColor) continue;
+        if (!fgColor || !bgColor) continue;
         const ratio = contrastRatio(fgColor, bgColor);
         if (ratio < MIN_RATIO) {
           findings.push({

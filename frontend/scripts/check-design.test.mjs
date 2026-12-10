@@ -53,3 +53,14 @@ test('contrast checks surface-ink against --ink and its --surface', () => {
 test('contrast skips pairs whose variables are missing', () => {
   assert.deepEqual(checkContrast('.surface-sand{--text-muted: oklch(0.6 0.005 91);}'), []);
 });
+test('data-alt is not an alt attribute', () => assert.deepEqual(rules('<img data-alt="x" src="a"/>'), ['img-alt']));
+test('flags per-corner banned radius', () => assert.deepEqual(rules('className="rounded-t-2xl"'), ['banned-radius']));
+test('flags decimal arbitrary text size', () => assert.deepEqual(rules('className="text-[0.8rem]"'), ['arbitrary-text-size']));
+test('contrast flags a declared but unparseable token instead of falling back to :root', () => {
+  const css = ':root{--sand: oklch(0.958 0.008 95);--text-muted: oklch(0.4 0.005 91);}\n.surface-sand{--text-muted: var(--x);}';
+  const findings = checkContrast(css);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].rule, 'contrast');
+  assert.equal(findings[0].line, 2);
+  assert.match(findings[0].match, /\.surface-sand --text-muted.*unparseable/);
+});
