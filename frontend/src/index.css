@@ -18,6 +18,8 @@
   --font-display: "Satoshi", "Inter", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
+  --text-label: 0.6875rem;
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -83,7 +85,7 @@
   --secondary: var(--sand);
   --secondary-foreground: var(--ink);
   --muted: var(--sand);
-  --muted-foreground: oklch(0.55 0.005 91);
+  --muted-foreground: oklch(0.53 0.005 91);
   --accent: var(--lime);
   --accent-foreground: var(--ink);
   --destructive: oklch(0.63 0.21 25);
@@ -101,7 +103,7 @@
   --line: oklch(0.194 0.004 91.2 / 12%);
   --line-strong: oklch(0.194 0.004 91.2 / 45%);
   --text-secondary: oklch(0.44 0.005 91);
-  --text-muted: oklch(0.6 0.005 91);
+  --text-muted: oklch(0.53 0.005 91);
 }
 
 /* ─── Section surfaces ──────────────────────────────────────────── */
@@ -115,7 +117,7 @@
   --line: oklch(0.194 0.004 91.2 / 12%);
   --line-strong: oklch(0.194 0.004 91.2 / 45%);
   --text-secondary: oklch(0.44 0.005 91);
-  --text-muted: oklch(0.6 0.005 91);
+  --text-muted: oklch(0.53 0.005 91);
 }
 
 /* Sand sections (secondary narrative surface) */
@@ -127,7 +129,7 @@
   --line: oklch(0.194 0.004 91.2 / 12%);
   --line-strong: oklch(0.194 0.004 91.2 / 45%);
   --text-secondary: oklch(0.44 0.005 91);
-  --text-muted: oklch(0.6 0.005 91);
+  --text-muted: oklch(0.53 0.005 91);
 }
 
 /* Ink sections (product / proof / CTA surfaces) */
@@ -140,7 +142,7 @@
   --line: oklch(0.993 0.011 95.5 / 14%);
   --line-strong: oklch(0.993 0.011 95.5 / 45%);
   --text-secondary: oklch(0.76 0.004 95);
-  --text-muted: oklch(0.6 0.004 95);
+  --text-muted: oklch(0.65 0.004 95);
 }
 
 /* ─── Base layer ─────────────────────────────────────────────────── */
@@ -185,7 +187,7 @@
 
 @utility label-mono {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--text-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-muted-text);
@@ -293,7 +295,10 @@
   }
   .animate-value-tick,
   .animate-marquee,
-  .animate-marquee-reverse {
+  .animate-marquee-reverse,
+  .animate-pulse,
+  .animate-ping,
+  .animate-fade-up {
     animation: none;
   }
 }

@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { checkSource, checkContrast } from './check-design.mjs';
 
@@ -63,4 +64,14 @@ test('contrast flags a declared but unparseable token instead of falling back to
   assert.equal(findings[0].rule, 'contrast');
   assert.equal(findings[0].line, 2);
   assert.match(findings[0].match, /\.surface-sand --text-muted.*unparseable/);
+});
+
+const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+test('index.css passes contrast', () => assert.deepEqual(checkContrast(indexCss), []));
+test('reduced motion covers loops', () => {
+  const block = indexCss.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/);
+  assert.ok(block, 'reduced-motion block not found');
+  for (const cls of ['.animate-pulse', '.animate-ping', '.animate-fade-up']) {
+    assert.ok(new RegExp(`${cls.replace('.', '\\.')}\\b(?!-)`).test(block[1]), `${cls} missing`);
+  }
 });
