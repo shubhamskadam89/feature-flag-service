@@ -14,7 +14,7 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <h2 className={cn("max-w-3xl text-3xl leading-[1.05] sm:text-4xl md:text-5xl", className)}>
+    <h2 className={cn("max-w-3xl text-2xl leading-[1.05] sm:text-4xl", className)}>
       {children}
     </h2>
   );
@@ -22,7 +22,7 @@ export function SectionHeading({
 
 export function SectionLead({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("max-w-2xl text-base leading-relaxed text-[var(--color-secondary-text)]", className)}>
+    <p className={cn("max-w-2xl text-base leading-relaxed text-muted-foreground", className)}>
       {children}
     </p>
   );
@@ -48,7 +48,7 @@ export function Section({
           : surface === "sand"
           ? "surface-sand"
           : "surface-cream",
-        "border-t border-[var(--color-line)]",
+        "border-t border-border",
         className,
       )}
     >
@@ -59,7 +59,7 @@ export function Section({
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6", className)}>{children}</div>
+    <div className={cn("rounded-xl border border-border bg-surface p-6", className)}>{children}</div>
   );
 }
 
@@ -83,9 +83,9 @@ export function ButtonLink({
   const base =
     "inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium transition-colors";
   const variants = {
-    solid: "bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:opacity-90",
-    lime: "bg-[var(--color-lime)] text-[var(--color-ink)] hover:opacity-85",
-    outline: "border border-[var(--color-line-strong)] text-current hover:bg-[var(--color-surface-subtle)]",
+    solid: "bg-highlight text-on-highlight hover:opacity-90",
+    lime: "bg-highlight text-on-highlight hover:opacity-85",
+    outline: "border border-control-off text-current hover:bg-surface-sunken",
   } as const;
 
   const cls = cn(base, variants[variant], className);

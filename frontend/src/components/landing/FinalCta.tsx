@@ -5,7 +5,7 @@ export function FinalCta() {
     <Section id="cta" surface="ink">
       <div className="max-w-3xl space-y-6">
         <SectionHeading>Make your next rollout a decision, not a guess.</SectionHeading>
-        <p className="text-lg leading-relaxed text-[var(--color-secondary-text)]">
+        <p className="text-xl leading-relaxed text-muted-foreground">
           Start with feature flags. See the exposure. Understand the decision.
         </p>
         <div className="flex flex-wrap items-center gap-3">

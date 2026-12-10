@@ -13,7 +13,7 @@ import { Section } from '../components/landing/primitives';
 
 export function LandingPage() {
   return (
-    <div className="relative min-h-screen text-[var(--color-foreground)] bg-[var(--color-background)] font-sans antialiased">
+    <div className="relative min-h-screen text-foreground bg-background font-sans antialiased">
 
       {/* Fixed Navbar */}
       <Navbar />
@@ -33,11 +33,11 @@ export function LandingPage() {
       {/* Release Simulator — Centerpiece: WHO / HOW MUCH / WHAT IF / WHY */}
       <Section id="preview" surface="ink">
         <div className="space-y-4 mb-8">
-          <p className="label-mono text-[var(--color-lime)]">Simulation</p>
-          <h2 className="max-w-2xl text-3xl leading-[1.05] sm:text-4xl font-black">
+          <p className="label-mono text-highlight">Simulation</p>
+          <h2 className="max-w-2xl text-2xl leading-[1.05] sm:text-4xl font-black">
             See the blast radius before you toggle.
           </h2>
-          <p className="max-w-xl text-sm leading-relaxed text-[var(--color-secondary-text)]">
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
             Drag the rollout, change the audience, and watch who's in. Nothing here touches production.
           </p>
         </div>

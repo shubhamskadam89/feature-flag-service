@@ -30,19 +30,19 @@ export function BoundariesSection() {
           <div className="flex flex-wrap items-center gap-2 pt-2 font-mono text-xs">
             {BOUNDARY_FLOW.map((node, i) => (
               <span key={node} className="flex items-center gap-2">
-                <span className="rounded-md border border-[var(--color-line)] bg-[var(--color-surface)] px-2.5 py-1.5 text-[var(--color-secondary-text)]">
+                <span className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-muted-foreground">
                   {node}
                 </span>
-                {i < BOUNDARY_FLOW.length - 1 && <span className="text-[var(--color-muted-text)]">→</span>}
+                {i < BOUNDARY_FLOW.length - 1 && <span className="text-muted-foreground">→</span>}
               </span>
             ))}
           </div>
         </div>
 
-        <ul className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
+        <ul className="divide-y divide-border border-y border-border">
           {FOCUS.map((q) => (
-            <li key={q} className="flex gap-3 py-4 font-mono text-sm text-[var(--color-secondary-text)]">
-              <span className="text-[var(--color-lime)]" aria-hidden>·</span>
+            <li key={q} className="flex gap-3 py-4 font-mono text-sm text-muted-foreground">
+              <span className="text-highlight" aria-hidden>·</span>
               {q}
             </li>
           ))}

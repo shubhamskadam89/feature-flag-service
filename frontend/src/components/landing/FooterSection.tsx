@@ -30,13 +30,13 @@ const GROUPS = [
 
 export function FooterSection() {
   return (
-    <footer className="surface-cream border-t border-[var(--color-line)]">
+    <footer className="surface-cream border-t border-border">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="space-y-3">
           <div className="flex items-center gap-2">
            <Logo className="h-6" />
           </div>
-          <p className="max-w-xs font-mono text-xs text-[var(--color-muted-text)]">
+          <p className="max-w-xs font-mono text-xs text-muted-foreground">
             Feature flags for informed releases
           </p>
         </div>
@@ -49,7 +49,7 @@ export function FooterSection() {
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="text-sm text-[var(--color-secondary-text)] transition-colors hover:text-[var(--color-foreground)]"
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {link.label}
                   </a>
@@ -59,8 +59,8 @@ export function FooterSection() {
           </div>
         ))}
       </div>
-      <div className="mx-auto w-full max-w-6xl border-t border-[var(--color-line)] px-5 py-6 sm:px-8">
-        <p className="font-mono text-[11px] text-[var(--color-muted-text)]">
+      <div className="mx-auto w-full max-w-6xl border-t border-border px-5 py-6 sm:px-8">
+        <p className="font-mono text-xs text-muted-foreground">
           © {new Date().getFullYear()} flags.dev · Exposure figures shown on this page are
           deterministic demo projections.
         </p>
