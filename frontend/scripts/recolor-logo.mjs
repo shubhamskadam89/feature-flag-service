@@ -70,9 +70,28 @@ export function recolor(png, palette, opts = {}) {
   const flat = opts.flatten ? hexToRgb(opts.flatten) : null;
   const out = new PNG({ width: png.width, height: png.height });
   const { data } = png;
+  const pixels = [];
+  // Source ink is rarely pure black or white (the light sources use navy), so
+  // mark alpha is normalised per image so the body of the mark is fully solid.
+  // The reference is the median of the strong ink (>= 0.5), not the max: a few
+  // near-black specks would otherwise set the max and leave the body at ~0.93.
+  // Falls back to the max when an image has no strong ink.
+  let maxInk = 0;
+  const strong = [];
   for (let i = 0; i < data.length; i += 4) {
-    const { kind, alpha } = classifyPixel([data[i], data[i + 1], data[i + 2], data[i + 3]], bg);
-    const c = colours[kind];
+    const px = classifyPixel([data[i], data[i + 1], data[i + 2], data[i + 3]], bg);
+    pixels.push(px);
+    if (px.kind !== 'mark' || data[i + 3] === 0) continue;
+    const ink = px.alpha / (data[i + 3] / 255);
+    maxInk = Math.max(maxInk, ink);
+    if (ink >= 0.5) strong.push(ink);
+  }
+  strong.sort((a, b) => a - b);
+  const fullInk = strong.length ? strong[Math.floor((strong.length - 1) / 2)] : maxInk;
+  for (let i = 0; i < data.length; i += 4) {
+    const px = pixels[i / 4];
+    const alpha = px.kind === 'mark' && fullInk > 0 ? Math.min(1, px.alpha / fullInk) : px.alpha;
+    const c = colours[px.kind];
     if (flat) {
       for (let k = 0; k < 3; k++) out.data[i + k] = Math.round(c[k] * alpha + flat[k] * (1 - alpha));
       out.data[i + 3] = 255;

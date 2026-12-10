@@ -51,3 +51,22 @@ test('flatten composites over a solid colour', () => {
   assert.deepEqual([...out.data.slice(0, 4)], [0x1c, 0x1b, 0x22, 255]);
   assert.equal(out.data[7], 255);
 });
+
+test('mark ink is normalised so the darkest source pixel is solid', () => {
+  const out = recolor(png([[255, 255, 255, 255], [17, 24, 39, 255], [136, 140, 147, 255]]), PALETTES.dark);
+  assert.equal(out.data[3], 0);
+  assert.equal(out.data[7], 255);
+  assert.ok(out.data[11] > 100 && out.data[11] < 155);
+});
+
+test('normalisation leaves accent alpha unchanged', () => {
+  const out = recolor(png([[255, 255, 255, 255], [128, 128, 128, 255], [198, 253, 80, 255]]), PALETTES.dark);
+  assert.equal(out.data[7], 255);
+  assert.equal(out.data[11], 255);
+});
+
+test('a near-black speck does not stop the body of the mark being solid', () => {
+  const body = Array.from({ length: 9 }, () => [17, 24, 39, 255]);
+  const out = recolor(png([[255, 255, 255, 255], ...body, [0, 0, 0, 255]]), PALETTES.light);
+  for (let i = 1; i <= 10; i++) assert.equal(out.data[i * 4 + 3], 255);
+});
