@@ -105,6 +105,12 @@
 
   --caution: oklch(0.78 0.14 74);
   --conflict: oklch(0.7 0.16 22);
+
+  /* Legacy aliases: removed in Part 5 once screens are migrated. */
+  --cream: var(--background);
+  --sand: var(--surface-sunken);
+  --ink: var(--foreground);
+  --lime: var(--highlight);
 }
 
 [data-theme="light"] {

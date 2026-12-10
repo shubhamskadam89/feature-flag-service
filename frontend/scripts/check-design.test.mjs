@@ -1,5 +1,7 @@
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { checkSource, checkContrast, THEME_TOKENS } from './check-design.mjs';
 
@@ -151,4 +153,17 @@ test('reduced motion covers loops', () => {
   for (const cls of ['.animate-pulse', '.animate-ping', '.animate-fade-up', '.animate-spin', '.animate-bounce']) {
     assert.ok(new RegExp(`${cls.replace('.', '\\.')}\\b(?!-)`).test(block[1]), `${cls} missing`);
   }
+});
+
+test('every raw var() used in components is declared in index.css', () => {
+  const srcDir = fileURLToPath(new URL('../src', import.meta.url));
+  const tsx = readdirSync(srcDir, { recursive: true })
+    .filter((f) => f.endsWith('.tsx'))
+    .map((f) => readFileSync(join(srcDir, f), 'utf8'));
+  const used = new Set(tsx.flatMap((src) => [...src.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1])));
+  const missing = [...used]
+    .filter((name) => !name.startsWith('--color-'))
+    .filter((name) => !new RegExp(`(?<![\\w-])${name}\\s*:`).test(indexCss))
+    .sort();
+  assert.deepEqual(missing, []);
 });
