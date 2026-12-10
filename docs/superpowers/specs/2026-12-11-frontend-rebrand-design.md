@@ -1,6 +1,6 @@
 # Frontend rebrand: two themes, a shared component layer, product motion
 
-Status: proposed, 2026-12-11
+Status: approved, 2026-12-11
 Mockup: https://claude.ai/artifact/BhSMvbkv897s542mkH3DKv (rows "Dark mode" and "Light mode")
 Supersedes: the "keep the lime brand" constraint in `docs/superpowers/plans/2026-12-10-frontend-human-design.md`
 
@@ -155,7 +155,7 @@ These stay custom and live beside them: `PageHeader`, `StatusDot`, `RolloutBar`,
 
 The existing logo PNGs (`frontend/public/logo-*.png`, `favicon.png`, `frontend/assets/*.png`) are recoloured to the new palette. There is one dark-background variant and one light-background variant, and `<picture>` or the theme picks between them.
 
-The toggle-pill mark in the mockup was a stand-in. Whether to adopt it as the real logo is left open (see below).
+The toggle-pill mark in the mockup was a stand-in and is not used. Decided 2026-12-11: keep the current logo shape and recolour it.
 
 ## Effect on the existing plan
 
@@ -173,7 +173,3 @@ Plan: `docs/superpowers/plans/2026-12-10-frontend-human-design.md`.
 - The exact Motion spring values and durations, within the limits above.
 - Whether `surface` in light mode needs its own off-white. Start with cream plus a border.
 - Which Magic UI or Motion Primitives pieces to adopt beyond NumberTicker. Each one must pass the anti-goals.
-
-## Open (for the owner)
-
-- Should the toggle-pill mark from the mockup become the logo, or do we only recolour the current logo?
