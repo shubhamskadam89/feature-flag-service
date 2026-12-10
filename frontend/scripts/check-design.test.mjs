@@ -188,7 +188,7 @@ test('every raw var() used in components is declared in index.css', () => {
 });
 
 // State colours (conflict, caution) as text on the inverse panel and its re-scoped panels.
-test('index.css: conflict and caution reach 4.5:1 inside .surface-ink in both themes', () =>
+test('index.css: every text token reaches 4.5:1 inside .surface-ink in both themes', () =>
   assert.deepEqual(checkInverseStateContrast(indexCss), []));
 test('inverse state contrast reports the ratios it computed', () => {
   const ratios = inverseStateRatios(indexCss);
@@ -196,9 +196,10 @@ test('inverse state contrast reports the ratios it computed', () => {
     [...new Set(ratios.map((r) => r.theme))].sort(),
     [':root', '[data-theme="light"]'],
   );
-  assert.equal(ratios.length, 2 * 2 * 3);
+  assert.equal(ratios.length, 2 * 12 * 3);
   for (const r of ratios) assert.ok(r.ratio >= 4.5, `${r.theme} ${r.fg} on ${r.bg} is ${r.ratio.toFixed(2)}`);
 });
+const STATE = ['--conflict', '--caution'];
 const INK_FIXTURE = (conflict) => `:root {
   --conflict: oklch(0.7 0.16 22);
   --caution: oklch(0.78 0.14 74);
@@ -215,13 +216,28 @@ const INK_FIXTURE = (conflict) => `:root {
   ${conflict}
 }`;
 test('flags the global conflict token on the light inverse panel', () => {
-  const findings = checkInverseStateContrast(INK_FIXTURE(''));
+  const findings = checkInverseStateContrast(INK_FIXTURE(''), 'f', STATE);
   assert.ok(findings.length > 0);
   assert.ok(findings.every((f) => f.rule === 'contrast' && /\[data-theme="light"\] \.surface-ink --conflict/.test(f.match)));
 });
 test('accepts a lightened conflict inside .surface-ink', () =>
-  assert.deepEqual(checkInverseStateContrast(INK_FIXTURE('--conflict: color-mix(in oklab, oklch(0.7 0.16 22) 75%, white);')), []));
+  assert.deepEqual(checkInverseStateContrast(INK_FIXTURE('--conflict: color-mix(in oklab, oklch(0.7 0.16 22) 75%, white);'), 'f', STATE), []));
 test('reports a self-referencing token instead of resolving it', () => {
-  const findings = checkInverseStateContrast(INK_FIXTURE('--conflict: color-mix(in oklab, var(--conflict) 75%, white);'));
+  const findings = checkInverseStateContrast(INK_FIXTURE('--conflict: color-mix(in oklab, var(--conflict) 75%, white);'), 'f', STATE);
   assert.ok(findings.some((f) => /cycle/.test(f.match)));
+});
+
+test('flags a legacy alias that is not re-scoped inside .surface-ink', () => {
+  const broken = indexCss.replace(/^\s*--color-secondary-text: var\(--inverse-muted\);\n/m, '');
+  assert.notEqual(broken, indexCss);
+  const findings = checkInverseStateContrast(broken);
+  assert.ok(findings.some((f) => /--color-secondary-text/.test(f.match)));
+});
+
+test('checkSurfaceBlocks flags a literal colour inside color-mix()', () => {
+  for (const lit of ['#fff', 'oklch(0.9 0 0)', 'rgb(1 2 3)', 'hsl(0 0% 50%)']) {
+    const findings = checkSurfaceBlocks(`.surface-ink {\n  --border: color-mix(in oklab, ${lit} 10%, transparent);\n}`);
+    assert.equal(findings.length, 1, lit);
+  }
+  assert.deepEqual(checkSurfaceBlocks('.surface-ink {\n  --border: color-mix(in oklab, white 10%, var(--x));\n}'), []);
 });

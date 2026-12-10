@@ -242,6 +242,25 @@
   --surface: color-mix(in oklab, var(--inverse-foreground) 6%, var(--surface-inverse));
   --surface-sunken: color-mix(in oklab, black 25%, var(--surface-inverse));
   --conflict: var(--conflict-on-inverse);
+
+  /* Legacy aliases, re-scoped too: they are computed on :root, so without
+     these they would keep the page values inside the panel. ink/cream keep
+     their old meaning (ink = dark panel, cream = light text). */
+  --color-foreground: var(--inverse-foreground);
+  --color-secondary-text: var(--inverse-muted);
+  --color-muted-text: var(--inverse-muted);
+  --color-lime: var(--inverse-highlight);
+  --color-conflict: var(--conflict-on-inverse);
+  --color-caution: var(--caution);
+  --color-line: var(--border);
+  --color-line-strong: color-mix(in oklab, var(--inverse-foreground) 45%, transparent);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-sunken);
+  --color-ink: var(--surface-inverse);
+  --color-cream: var(--inverse-foreground);
+  --lime: var(--inverse-highlight);
+  --ink: var(--surface-inverse);
+  --cream: var(--inverse-foreground);
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────────── */

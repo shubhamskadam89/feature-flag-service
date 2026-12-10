@@ -204,7 +204,8 @@ export function checkSurfaceBlocks(css, file = 'src/index.css') {
     const body = m[2].replace(/\/\*[\s\S]*?\*\//g, (c) => ' '.repeat(c.length));
     for (const d of body.matchAll(DECL)) {
       const value = d[2].trim();
-      if (/^(?:var|color-mix)\(/.test(value)) continue;
+      const literal = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/i;
+      if (/^(?:var|color-mix)\(/.test(value) && !literal.test(value)) continue;
       findings.push({
         file,
         line: lineAt(css, bodyStart + d.index),
@@ -292,11 +293,18 @@ function rawBlocks(css, selectorRe) {
   return decls;
 }
 
-const INK_STATE_FG = ['--conflict', '--caution'];
+// Every text colour a component can read inside .surface-ink, including the
+// legacy --color-* aliases (computed on :root, so they must be re-scoped).
+const INK_STATE_FG = [
+  '--conflict', '--caution',
+  '--foreground', '--muted-foreground', '--highlight',
+  '--color-foreground', '--color-secondary-text', '--color-muted-text',
+  '--color-lime', '--color-conflict', '--color-caution', '--color-cream',
+];
 const INK_BG = ['--surface-inverse', '--surface', '--surface-sunken'];
 
 /** Contrast of each state colour on each inverse-panel background, per theme. */
-export function inverseStateRatios(css) {
+export function inverseStateRatios(css, fgTokens = INK_STATE_FG) {
   const root = rawBlocks(css, /(?:^|[\s};])(:root)\s*\{([^}]*)\}/g);
   const light = rawBlocks(css, /(?:^|[\s};])(\[data-theme="light"\])\s*\{([^}]*)\}/g);
   const ink = rawBlocks(css, /(?:^|[\s};])(\.surface-ink)\s*\{([^}]*)\}/g);
@@ -322,7 +330,7 @@ export function inverseStateRatios(css) {
       throw new Error(`${name} is not declared`);
     });
     const inkLookup = scope(ink, themeLookup);
-    for (const fg of INK_STATE_FG) {
+    for (const fg of fgTokens) {
       for (const bg of INK_BG) {
         try {
           const ratio = contrastRatio(oklabColor(inkLookup(fg)), oklabColor(inkLookup(bg)));
@@ -336,9 +344,9 @@ export function inverseStateRatios(css) {
   return ratios;
 }
 
-export function checkInverseStateContrast(css, file = 'src/index.css') {
+export function checkInverseStateContrast(css, file = 'src/index.css', fgTokens = INK_STATE_FG) {
   const line = lineAt(css, Math.max(0, css.search(/\.surface-ink\s*\{/)));
-  return inverseStateRatios(css)
+  return inverseStateRatios(css, fgTokens)
     .filter((r) => r.error || r.ratio < 4.5)
     .map((r) => ({
       file,

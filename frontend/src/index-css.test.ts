@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 
-const SRC = resolve(process.cwd(), 'src');
+const SRC = import.meta.dirname;
 const css = readFileSync(join(SRC, 'index.css'), 'utf8');
 
 function tsxFiles(dir: string): string[] {
