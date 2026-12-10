@@ -5,9 +5,10 @@ import { resolve } from 'node:path';
 const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
 
 function inlineScript(): string {
-  const match = html.match(/<script>([\s\S]*?)<\/script>/);
-  if (!match) throw new Error('no inline <script> in index.html');
-  return match[1];
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const bootstrap = scripts.find((body) => body.includes("localStorage.getItem('theme')"));
+  if (bootstrap === undefined) throw new Error('no inline theme bootstrap <script> in index.html');
+  return bootstrap;
 }
 
 function runScript() {
@@ -33,7 +34,7 @@ describe('index.html theme bootstrap', () => {
   });
 
   it('runs before any stylesheet or module script', () => {
-    const scriptAt = html.indexOf('<script>');
+    const scriptAt = html.indexOf(`<script>${inlineScript()}</script>`);
     expect(scriptAt).toBeGreaterThan(-1);
     const stylesheetAt = html.search(/<link[^>]*rel="stylesheet"/);
     const moduleAt = html.indexOf('<script type="module"');
