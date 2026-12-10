@@ -66,15 +66,15 @@ export function HeroSection() {
           <img
             src="images/earth-hero-card-bg.jpg"
             alt="Earth background"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover light:hidden"
           />
-          {/* Use specific dark overlay scrim */}
-          <div className="absolute inset-0 bg-black/80" />
+          {/* Dark theme only: photo + scrim. In light theme the card is a solid surface-ink panel. */}
+          <div className="absolute inset-0 bg-black/80 light:hidden" />
           
           <div className="relative z-10 space-y-6">
             <div className="flex items-center justify-between">
               <MonoValue className="text-sm font-semibold">{FLAG_KEY}</MonoValue>
-              <span className="label-mono font-bold text-[var(--color-lime)]">impact preview</span>
+              <span className="label-mono font-bold text-highlight">impact preview</span>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -96,12 +96,12 @@ export function HeroSection() {
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-surface-subtle)]">
-                <div className="h-full rounded-full bg-[var(--color-lime)]" style={{ width: `${BASELINE_ROLLOUT}%` }} />
+                <div className="h-full rounded-full bg-highlight" style={{ width: `${BASELINE_ROLLOUT}%` }} />
               </div>
             </div>
 
             <div className="border-t border-[var(--color-line)] pt-6">
-              <p className="font-display text-6xl leading-none tracking-tight text-[var(--color-lime)] font-black">
+              <p className="font-display text-6xl leading-none tracking-tight text-highlight font-black">
                 {formatCompact(exposure)}
               </p>
               <p className="label-mono mt-2">projected exposure</p>
