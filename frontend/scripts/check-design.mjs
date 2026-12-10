@@ -216,6 +216,140 @@ export function checkSurfaceBlocks(css, file = 'src/index.css') {
   return findings;
 }
 
+// ─── State colours on the inverse panel ─────────────────────────────
+// .surface-ink re-scopes tokens with var() and color-mix(), so its colours are
+// resolved here (in OKLab, as the browser does) for each theme, then the state
+// colours are checked as text on the panel and on its re-scoped inner panels.
+
+const hexToLinear = (hex) => [1, 3, 5].map((i) => srgbToLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
+const linearToOklab = ([r, g, b]) => {
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+};
+// An OKLab triple expressed as the { L, C, h } that luminance() understands.
+const oklabColor = ([L, a, b]) => ({ L, C: Math.hypot(a, b), h: (Math.atan2(b, a) * 180) / Math.PI });
+const colorToOklab = (c) => {
+  const C = c.C, h = (c.h * Math.PI) / 180;
+  return [c.L, C * Math.cos(h), C * Math.sin(h)];
+};
+
+// Split on commas that are not inside parentheses.
+const topLevelArgs = (text) => {
+  const args = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')') depth--;
+    else if (text[i] === ',' && depth === 0) {
+      args.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  args.push(text.slice(start).trim());
+  return args;
+};
+
+const NAMED = { white: [1, 0, 0], black: [0, 0, 0] };
+
+// Resolve a colour expression to OKLab. lookup(name) returns the OKLab of a token.
+function resolveExpr(expr, lookup) {
+  const v = expr.trim();
+  if (NAMED[v]) return NAMED[v];
+  const hex = v.match(HEX_LITERAL);
+  if (hex) return linearToOklab(hexToLinear(v));
+  const o = v.match(OKLCH_LITERAL);
+  if (o) return colorToOklab({ L: +o[1], C: +o[2], h: +o[3] });
+  const ref = v.match(/^var\(\s*(--[\w-]+)\s*\)$/);
+  if (ref) return lookup(ref[1]);
+  const mix = v.match(/^color-mix\(\s*in oklab\s*,([\s\S]*)\)$/);
+  if (mix) {
+    const parts = topLevelArgs(mix[1]).map((arg) => {
+      const pm = arg.match(/^([\s\S]*?)\s+([\d.]+)%$/);
+      return pm ? { expr: pm[1], pct: +pm[2] / 100 } : { expr: arg, pct: undefined };
+    });
+    if (parts.length !== 2) throw new Error(`cannot resolve ${v}`);
+    let [p, q] = [parts[0].pct, parts[1].pct];
+    if (p === undefined && q === undefined) [p, q] = [0.5, 0.5];
+    else if (p === undefined) p = 1 - q;
+    else if (q === undefined) q = 1 - p;
+    const [A, B] = parts.map((part) => resolveExpr(part.expr, lookup));
+    return A.map((x, i) => (x * p + B[i] * q) / (p + q));
+  }
+  throw new Error(`cannot resolve ${v}`);
+}
+
+function rawBlocks(css, selectorRe) {
+  const decls = new Map();
+  for (const m of css.matchAll(selectorRe)) {
+    for (const d of m[2].replace(/\/\*[\s\S]*?\*\//g, '').matchAll(CUSTOM_PROP_DECL)) decls.set(d[1], d[2].trim());
+  }
+  return decls;
+}
+
+const INK_STATE_FG = ['--conflict', '--caution'];
+const INK_BG = ['--surface-inverse', '--surface', '--surface-sunken'];
+
+/** Contrast of each state colour on each inverse-panel background, per theme. */
+export function inverseStateRatios(css) {
+  const root = rawBlocks(css, /(?:^|[\s};])(:root)\s*\{([^}]*)\}/g);
+  const light = rawBlocks(css, /(?:^|[\s};])(\[data-theme="light"\])\s*\{([^}]*)\}/g);
+  const ink = rawBlocks(css, /(?:^|[\s};])(\.surface-ink)\s*\{([^}]*)\}/g);
+  const ratios = [];
+  for (const [theme, themeDecls] of [[':root', root], [LIGHT, new Map([...root, ...light])]]) {
+    // Element-scoped resolution: a token's own declaration may not refer to itself.
+    const scope = (decls, parent) => {
+      const cache = new Map();
+      const resolving = new Set();
+      const lookup = (name) => {
+        if (!decls.has(name)) return parent(name);
+        if (cache.has(name)) return cache.get(name);
+        if (resolving.has(name)) throw new Error(`cycle: ${name} refers to itself`);
+        resolving.add(name);
+        const value = resolveExpr(decls.get(name), lookup);
+        resolving.delete(name);
+        cache.set(name, value);
+        return value;
+      };
+      return lookup;
+    };
+    const themeLookup = scope(themeDecls, (name) => {
+      throw new Error(`${name} is not declared`);
+    });
+    const inkLookup = scope(ink, themeLookup);
+    for (const fg of INK_STATE_FG) {
+      for (const bg of INK_BG) {
+        try {
+          const ratio = contrastRatio(oklabColor(inkLookup(fg)), oklabColor(inkLookup(bg)));
+          ratios.push({ theme, fg, bg, ratio });
+        } catch (error) {
+          ratios.push({ theme, fg, bg, error: error.message });
+        }
+      }
+    }
+  }
+  return ratios;
+}
+
+export function checkInverseStateContrast(css, file = 'src/index.css') {
+  const line = lineAt(css, Math.max(0, css.search(/\.surface-ink\s*\{/)));
+  return inverseStateRatios(css)
+    .filter((r) => r.error || r.ratio < 4.5)
+    .map((r) => ({
+      file,
+      line,
+      rule: 'contrast',
+      match: r.error
+        ? `${r.theme} .surface-ink ${r.fg} on ${r.bg}: ${r.error}`
+        : `${r.theme} .surface-ink ${r.fg} on ${r.bg} is ${r.ratio.toFixed(2)}:1 (needs 4.5:1)`,
+    }));
+}
+
 function sourceFiles(path) {
   if (statSync(path).isFile()) return /\.tsx?$/.test(path) ? [path] : [];
   return readdirSync(path).flatMap((name) => sourceFiles(join(path, name)));
@@ -230,6 +364,7 @@ function main(args) {
   const css = readFileSync(cssPath, 'utf8');
   findings.push(...checkContrast(css, relative(process.cwd(), cssPath)));
   findings.push(...checkSurfaceBlocks(css, relative(process.cwd(), cssPath)));
+  findings.push(...checkInverseStateContrast(css, relative(process.cwd(), cssPath)));
 
   for (const f of findings) console.log(`${f.file}:${f.line} ${f.rule} ${f.match}`);
   console.log(findings.length ? `${findings.length} design findings` : 'design check passed');

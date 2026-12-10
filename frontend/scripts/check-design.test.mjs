@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { checkSource, checkContrast, checkSurfaceBlocks, THEME_TOKENS } from './check-design.mjs';
+import { checkSource, checkContrast, checkSurfaceBlocks, checkInverseStateContrast, inverseStateRatios, THEME_TOKENS } from './check-design.mjs';
 
 const rules = (src) => checkSource(src, 'x.tsx').map(f => f.rule);
 
@@ -185,4 +185,43 @@ test('every raw var() used in components is declared in index.css', () => {
     .filter((name) => !new RegExp(`(?<![\\w-])${name}\\s*:`).test(indexCss))
     .sort();
   assert.deepEqual(missing, []);
+});
+
+// State colours (conflict, caution) as text on the inverse panel and its re-scoped panels.
+test('index.css: conflict and caution reach 4.5:1 inside .surface-ink in both themes', () =>
+  assert.deepEqual(checkInverseStateContrast(indexCss), []));
+test('inverse state contrast reports the ratios it computed', () => {
+  const ratios = inverseStateRatios(indexCss);
+  assert.deepEqual(
+    [...new Set(ratios.map((r) => r.theme))].sort(),
+    [':root', '[data-theme="light"]'],
+  );
+  assert.equal(ratios.length, 2 * 2 * 3);
+  for (const r of ratios) assert.ok(r.ratio >= 4.5, `${r.theme} ${r.fg} on ${r.bg} is ${r.ratio.toFixed(2)}`);
+});
+const INK_FIXTURE = (conflict) => `:root {
+  --conflict: oklch(0.7 0.16 22);
+  --caution: oklch(0.78 0.14 74);
+  --surface-inverse: #25242d;
+  --inverse-foreground: #ece9f2;
+}
+[data-theme="light"] {
+  --surface-inverse: #1f3d2f;
+  --inverse-foreground: #fffdf6;
+}
+.surface-ink {
+  --surface: color-mix(in oklab, var(--inverse-foreground) 6%, var(--surface-inverse));
+  --surface-sunken: color-mix(in oklab, black 25%, var(--surface-inverse));
+  ${conflict}
+}`;
+test('flags the global conflict token on the light inverse panel', () => {
+  const findings = checkInverseStateContrast(INK_FIXTURE(''));
+  assert.ok(findings.length > 0);
+  assert.ok(findings.every((f) => f.rule === 'contrast' && /\[data-theme="light"\] \.surface-ink --conflict/.test(f.match)));
+});
+test('accepts a lightened conflict inside .surface-ink', () =>
+  assert.deepEqual(checkInverseStateContrast(INK_FIXTURE('--conflict: color-mix(in oklab, oklch(0.7 0.16 22) 75%, white);')), []));
+test('reports a self-referencing token instead of resolving it', () => {
+  const findings = checkInverseStateContrast(INK_FIXTURE('--conflict: color-mix(in oklab, var(--conflict) 75%, white);'));
+  assert.ok(findings.some((f) => /cycle/.test(f.match)));
 });

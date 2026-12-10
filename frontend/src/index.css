@@ -105,6 +105,10 @@
 
   --caution: oklch(0.78 0.14 74);
   --conflict: oklch(0.7 0.16 22);
+  /* Conflict as text on .surface-ink: lightened to keep 4.5:1 on the light
+     theme's forest panel. Resolved here because .surface-ink cannot refer to
+     its own --conflict. Checked by checkInverseStateContrast. */
+  --conflict-on-inverse: color-mix(in oklab, var(--conflict) 75%, white);
 
   /* Legacy aliases: removed in Part 5 once screens are migrated. */
   --cream: var(--background);
@@ -237,6 +241,7 @@
   --border: color-mix(in oklab, var(--inverse-foreground) 14%, transparent);
   --surface: color-mix(in oklab, var(--inverse-foreground) 6%, var(--surface-inverse));
   --surface-sunken: color-mix(in oklab, black 25%, var(--surface-inverse));
+  --conflict: var(--conflict-on-inverse);
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────────── */
